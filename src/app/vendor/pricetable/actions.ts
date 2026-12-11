@@ -1,6 +1,7 @@
 'use server'
 
 import { createSupabaseServerClient } from '@/lib/supabase/server'
+import { isClickCreditsEnabled } from '@/lib/clickCredits'
 
 export interface CheckoutState {
   error?: string
@@ -14,6 +15,10 @@ export interface CheckoutState {
  * checkout URL for the client to navigate to.
  */
 export async function createCheckoutSession(_prevState: CheckoutState, formData: FormData): Promise<CheckoutState> {
+  if (!(await isClickCreditsEnabled())) {
+    return { error: 'Pakete sind derzeit nicht verfügbar. VintageFindr ist aktuell kostenlos.' }
+  }
+
   const priceId = formData.get('priceId') as string
   if (!priceId) {
     return { error: 'Price ID is required' }

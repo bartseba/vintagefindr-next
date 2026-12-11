@@ -1,4 +1,6 @@
+import { redirect } from 'next/navigation'
 import { requireVendorAuth } from '@/lib/auth/session'
+import { isClickCreditsEnabled } from '@/lib/clickCredits'
 import { VendorPricingTable, type Plan } from '@/components/vendor/VendorPricingTable'
 
 function getPlans(): Plan[] {
@@ -57,6 +59,11 @@ function getPlans(): Plan[] {
 
 export default async function VendorPricetablePage() {
   const { vendor } = await requireVendorAuth()
+  // Click credits are switched off while VintageFindr is free for all
+  // vendors (Shopify 1.2.1: no off-platform billing reachable).
+  if (!(await isClickCreditsEnabled())) {
+    redirect('/vendor/dashboard')
+  }
   const plans = getPlans().filter((p) => p.active !== false)
 
   return <VendorPricingTable plans={plans} vendorStatus={vendor.status} />

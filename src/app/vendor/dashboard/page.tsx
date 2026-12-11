@@ -29,6 +29,7 @@ import { companyName } from '@/constant/routes'
 import type { VendorPackageInfo } from '@/types/vendor-packages'
 import { logoutVendor } from './actions'
 import { formatPrice } from '@/lib/formatPrice'
+import { isClickCreditsEnabled } from '@/lib/clickCredits'
 
 interface DashboardProductRow {
   id: string
@@ -77,13 +78,18 @@ export default async function VendorDashboardPage() {
     }
   }
 
-  const { data: packageInfoData } = await supabase
-    .rpc('get_vendor_package_info', { p_vendor_id: vendor.id })
-  const packageInfo = packageInfoData as VendorPackageInfo | null
+  // While click credits are switched off (VintageFindr free for all
+  // vendors), no package/credit/Stripe UI may appear anywhere — see
+  // src/lib/clickCredits.ts.
+  const creditsEnabled = await isClickCreditsEnabled()
 
-  const { data: packageHistoryData } = await supabase
-    .rpc('get_vendor_package_history', { p_vendor_id: vendor.id })
-  const packageHistory = packageHistoryData as PackageHistoryData | null
+  const packageInfo = creditsEnabled
+    ? ((await supabase.rpc('get_vendor_package_info', { p_vendor_id: vendor.id })).data as VendorPackageInfo | null)
+    : null
+
+  const packageHistory = creditsEnabled
+    ? ((await supabase.rpc('get_vendor_package_history', { p_vendor_id: vendor.id })).data as PackageHistoryData | null)
+    : null
 
   const { data: productsData } = await supabase
     .from('products')
@@ -368,7 +374,24 @@ export default async function VendorDashboardPage() {
             </div>
           )}
 
-          {!packageInfo?.has_active_package ? (
+          {!creditsEnabled ? (
+            <div className="mb-8 bg-green-50 border-l-4 border-green-400 p-6 rounded-r-lg">
+              <div className="flex items-start">
+                <div className="flex-shrink-0">
+                  <TrendingUp className="h-6 w-6 text-green-600" />
+                </div>
+                <div className="ml-4 flex-1">
+                  <h3 className="text-lg font-medium text-green-800">
+                    {companyName} ist in der Startphase kostenlos
+                  </h3>
+                  <p className="mt-2 text-sm text-green-700">
+                    Deine freigegebenen Produkte sind ohne Paket und ohne Klickguthaben öffentlich sichtbar.
+                  </p>
+                </div>
+              </div>
+            </div>
+          ) : (
+          !packageInfo?.has_active_package ? (
             <div className="mb-8 bg-orange-50 border-l-4 border-orange-500 p-6 rounded-r-lg">
               <div className="flex items-start">
                 <div className="flex-shrink-0">
@@ -583,9 +606,10 @@ export default async function VendorDashboardPage() {
                 * Sobald Ihr Guthaben aufgebraucht ist, werden Ihre Produkte nicht mehr öffentlich angezeigt. Buchen Sie rechtzeitig ein Paket, um die Sichtbarkeit zu gewährleisten.
               </p>
             </>
+          )
           )}
 
-          {packageHistory && <PackageHistory history={packageHistory} />}
+          {creditsEnabled && packageHistory && <PackageHistory history={packageHistory} />}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             <KPICard
@@ -679,29 +703,33 @@ export default async function VendorDashboardPage() {
                 </div>
               </Link>
 
-              <Link href="/vendor/pricetable" className="group">
-                <div className="flex items-center gap-3 p-4 bg-amber-50 rounded-lg group-hover:bg-amber-100 transition-colors border border-amber-200">
-                  <div className="w-10 h-10 bg-amber-100 rounded-lg flex items-center justify-center">
-                    <CreditCard className="w-5 h-5 text-amber-600" />
+              {creditsEnabled && (
+                <>
+                <Link href="/vendor/pricetable" className="group">
+                  <div className="flex items-center gap-3 p-4 bg-amber-50 rounded-lg group-hover:bg-amber-100 transition-colors border border-amber-200">
+                    <div className="w-10 h-10 bg-amber-100 rounded-lg flex items-center justify-center">
+                      <CreditCard className="w-5 h-5 text-amber-600" />
+                    </div>
+                    <div>
+                      <h3 className="font-medium text-gray-900">Pakete & Preise</h3>
+                      <p className="text-sm text-gray-600">Paket buchen</p>
+                    </div>
                   </div>
-                  <div>
-                    <h3 className="font-medium text-gray-900">Pakete & Preise</h3>
-                    <p className="text-sm text-gray-600">Paket buchen</p>
-                  </div>
-                </div>
-              </Link>
+                </Link>
 
-              <Link href="/vendor/billing-portal" className="group">
-                <div className="flex items-center gap-3 p-4 bg-gray-50 rounded-lg group-hover:bg-gray-100 transition-colors">
-                  <div className="w-10 h-10 bg-indigo-100 rounded-lg flex items-center justify-center">
-                    <Receipt className="w-5 h-5 text-indigo-600" />
+                <Link href="/vendor/billing-portal" className="group">
+                  <div className="flex items-center gap-3 p-4 bg-gray-50 rounded-lg group-hover:bg-gray-100 transition-colors">
+                    <div className="w-10 h-10 bg-indigo-100 rounded-lg flex items-center justify-center">
+                      <Receipt className="w-5 h-5 text-indigo-600" />
+                    </div>
+                    <div>
+                      <h3 className="font-medium text-gray-900">Rechnungen & Zahlungen</h3>
+                      <p className="text-sm text-gray-600">Zahlungshistorie verwalten</p>
+                    </div>
                   </div>
-                  <div>
-                    <h3 className="font-medium text-gray-900">Rechnungen & Zahlungen</h3>
-                    <p className="text-sm text-gray-600">Zahlungshistorie verwalten</p>
-                  </div>
-                </div>
-              </Link>
+                </Link>
+                </>
+              )}
             </div>
           </div>
 

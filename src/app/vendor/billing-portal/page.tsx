@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { requireVendorAuth } from '@/lib/auth/session'
+import { isClickCreditsEnabled } from '@/lib/clickCredits'
 
 /**
  * Ported from `vendor.billing-portal.tsx` — a headless route that always
@@ -11,6 +12,10 @@ import { requireVendorAuth } from '@/lib/auth/session'
  */
 export default async function VendorBillingPortalPage() {
   await requireVendorAuth()
+
+  if (!(await isClickCreditsEnabled())) {
+    redirect('/vendor/dashboard')
+  }
 
   const supabase = await createSupabaseServerClient()
 

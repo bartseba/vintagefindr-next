@@ -41,11 +41,13 @@ export interface SettingsVendor {
 
 interface VendorSettingsFormProps {
   vendor: SettingsVendor
+  /** false while VintageFindr is free — hides the Stripe billing portal. */
+  creditsEnabled: boolean
 }
 
 const initialState: UpdateSettingsState = {}
 
-export function VendorSettingsForm({ vendor }: VendorSettingsFormProps) {
+export function VendorSettingsForm({ vendor, creditsEnabled }: VendorSettingsFormProps) {
   const router = useRouter()
   const [state, formAction, isSubmitting] = useActionState(updateVendorSettings, initialState)
   const [, startTransition] = useTransition()
@@ -439,24 +441,26 @@ export function VendorSettingsForm({ vendor }: VendorSettingsFormProps) {
           <h3 className="text-lg font-medium text-gray-900 mb-4">Weitere Einstellungen</h3>
 
           <div className="space-y-4">
-            <div className="flex items-center justify-between p-4 bg-blue-50 rounded-lg border border-blue-200">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-                  <Receipt className="w-5 h-5 text-blue-600" />
+            {creditsEnabled && (
+              <div className="flex items-center justify-between p-4 bg-blue-50 rounded-lg border border-blue-200">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                    <Receipt className="w-5 h-5 text-blue-600" />
+                  </div>
+                  <div>
+                    <h4 className="font-medium text-blue-900">Rechnungen & Zahlungen</h4>
+                    <p className="text-sm text-blue-700">
+                      Verwalten Sie Ihre Rechnungen, Zahlungshistorie und Zahlungsmethoden
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <h4 className="font-medium text-blue-900">Rechnungen & Zahlungen</h4>
-                  <p className="text-sm text-blue-700">
-                    Verwalten Sie Ihre Rechnungen, Zahlungshistorie und Zahlungsmethoden
-                  </p>
-                </div>
+                <Link href="/vendor/billing-portal">
+                  <Button variant="outline" size="sm" type="button">
+                    Portal öffnen
+                  </Button>
+                </Link>
               </div>
-              <Link href="/vendor/billing-portal">
-                <Button variant="outline" size="sm" type="button">
-                  Portal öffnen
-                </Button>
-              </Link>
-            </div>
+            )}
 
             <div className={`flex items-center justify-between p-4 rounded-lg border ${
               vendor.isActive

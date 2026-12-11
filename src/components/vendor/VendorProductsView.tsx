@@ -26,6 +26,8 @@ interface VendorProductsViewProps {
   statusFilter: string
   categoryFilter: string
   packageInfo: VendorPackageInfo | null
+  /** false while VintageFindr is free — no package warnings then. */
+  creditsEnabled: boolean
 }
 
 export function VendorProductsView({
@@ -39,6 +41,7 @@ export function VendorProductsView({
   statusFilter,
   categoryFilter,
   packageInfo,
+  creditsEnabled,
 }: VendorProductsViewProps) {
   const router = useRouter()
   const [, startTransition] = useTransition()
@@ -175,7 +178,7 @@ export function VendorProductsView({
         </div>
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          {!packageInfo?.has_active_package && (
+          {creditsEnabled && !packageInfo?.has_active_package && (
             <div className="mb-6 bg-red-50 border-l-4 border-red-500 p-6 rounded-r-lg">
               <div className="flex items-start">
                 <div className="flex-shrink-0">

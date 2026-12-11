@@ -2,6 +2,7 @@ import { requireVendorAuth } from '@/lib/auth/session'
 import PageHeader from '@/components/PageHeader'
 import { VendorFooter } from '@/components/VendorFooter'
 import { VendorSettingsForm, type SettingsVendor } from '@/components/vendor/VendorSettingsForm'
+import { isClickCreditsEnabled } from '@/lib/clickCredits'
 
 export default async function VendorSettingsPage() {
   const { vendor } = await requireVendorAuth()
@@ -30,7 +31,7 @@ export default async function VendorSettingsPage() {
   return (
     <div className="min-h-screen bg-white flex flex-col">
       <PageHeader backLink="/vendor/dashboard" />
-      <VendorSettingsForm vendor={settingsVendor} />
+      <VendorSettingsForm vendor={settingsVendor} creditsEnabled={await isClickCreditsEnabled()} />
       <VendorFooter />
     </div>
   )

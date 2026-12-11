@@ -14,6 +14,8 @@ import { vendorOverview } from '@/constant/routes'
 
 interface VendorRegisterFormProps {
   starterClicks: number
+  /** false while VintageFindr is free — no starter-credit wording. */
+  creditsEnabled: boolean
 }
 
 interface VendorRegistrationData {
@@ -35,7 +37,7 @@ interface VendorRegistrationData {
 
 const totalSteps = 2
 
-export function VendorRegisterForm({ starterClicks }: VendorRegisterFormProps) {
+export function VendorRegisterForm({ starterClicks, creditsEnabled }: VendorRegisterFormProps) {
   const [currentStep, setCurrentStep] = useState(1)
   const [showOTPModal, setShowOTPModal] = useState(false)
   const [registrationEmail, setRegistrationEmail] = useState('')
@@ -272,14 +274,18 @@ export function VendorRegisterForm({ starterClicks }: VendorRegisterFormProps) {
           <div className="mt-4 space-y-3">
             <div className="inline-flex items-center gap-2 bg-green-50 border border-green-200 text-green-800 px-4 py-2 rounded-lg">
               <Gift className="h-5 w-5" />
-              <span className="font-semibold">Startguthaben: {starterClicks} kostenlose Klicks</span>
+              <span className="font-semibold">
+                {creditsEnabled ? `Startguthaben: ${starterClicks} kostenlose Klicks` : 'In der Startphase kostenlos für alle Händler'}
+              </span>
             </div>
 
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-left">
-              <p className="text-sm text-blue-800">
-                Das Startguthaben ist <strong>einmalig, nicht übertragbar</strong> und 12 Monate ab Registrierung gültig.
-              </p>
-            </div>
+            {creditsEnabled && (
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-left">
+                <p className="text-sm text-blue-800">
+                  Das Startguthaben ist <strong>einmalig, nicht übertragbar</strong> und 12 Monate ab Registrierung gültig.
+                </p>
+              </div>
+            )}
           </div>
         </div>
 

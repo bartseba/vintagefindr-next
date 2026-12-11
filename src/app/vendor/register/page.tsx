@@ -1,5 +1,6 @@
 import { getPlatformSetting } from '@/lib/supabase/public'
 import { VendorRegisterForm } from '@/components/auth/VendorRegisterForm'
+import { isClickCreditsEnabled } from '@/lib/clickCredits'
 
 export default async function VendorRegisterPage() {
   const setting = await getPlatformSetting('vendor_starter_clicks')
@@ -11,5 +12,5 @@ export default async function VendorRegisterPage() {
     }
   }
 
-  return <VendorRegisterForm starterClicks={starterClicks} />
+  return <VendorRegisterForm starterClicks={starterClicks} creditsEnabled={await isClickCreditsEnabled()} />
 }

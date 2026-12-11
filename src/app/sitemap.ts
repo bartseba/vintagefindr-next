@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { siteUrl, routes, infoRoutes } from '@/constant/routes'
 import { getSitemapVintageUrls, getSitemapGuideUrls, getSitemapGuideCategoryUrls } from '@/lib/directus'
+import { isClickCreditsEnabled } from '@/lib/clickCredits'
 
 /**
  * No `revalidate`/ISR here: the Directus client (`src/lib/directus.ts`)
@@ -39,7 +40,10 @@ const staticInfoPaths = [
 ]
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const staticPaths = [routes.home, routes.vintage, routes.ratgeber, ...staticInfoPaths]
+  // /preise redirects away while click credits are switched off.
+  const creditsEnabled = await isClickCreditsEnabled()
+  const infoPaths = creditsEnabled ? staticInfoPaths : staticInfoPaths.filter((path) => path !== infoRoutes.preise)
+  const staticPaths = [routes.home, routes.vintage, routes.ratgeber, ...infoPaths]
 
   const [vintageUrls, guideUrls, guideCategoryUrls] = await Promise.all([
     getSitemapVintageUrls(),

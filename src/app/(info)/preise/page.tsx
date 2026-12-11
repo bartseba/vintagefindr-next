@@ -1,6 +1,8 @@
 /* eslint-disable react/no-unescaped-entities -- ported legal text, literal quote characters are part of the source content */
 import type { Metadata } from "next";
-import { companyName, siteUrl } from "@/constant/routes";
+import { redirect } from "next/navigation";
+import { companyName, infoRoutes, siteUrl } from "@/constant/routes";
+import { isClickCreditsEnabled } from "@/lib/clickCredits";
 
 export const metadata: Metadata = {
   title: "Preis- und Leistungsverzeichnis – Konditionen für Händler",
@@ -10,7 +12,12 @@ export const metadata: Metadata = {
   alternates: { canonical: `${siteUrl}/preise` },
 };
 
-export default function Preise() {
+export default async function Preise() {
+  // Price list only applies while click credits are switched on.
+  if (!(await isClickCreditsEnabled())) {
+    redirect(infoRoutes.partnerWerden);
+  }
+
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       <h1 className="text-4xl font-bold text-gray-900 mb-6">

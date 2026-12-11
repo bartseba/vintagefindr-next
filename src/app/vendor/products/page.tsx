@@ -2,6 +2,7 @@ import { requireVendorAuth } from '@/lib/auth/session'
 import type { VendorPackageInfo } from '@/types/vendor-packages'
 import type { VendorProductListItem } from '@/components/vendor/ProductGrid'
 import { VendorProductsView } from '@/components/vendor/VendorProductsView'
+import { isClickCreditsEnabled } from '@/lib/clickCredits'
 
 interface RawProductRow {
   id: string
@@ -46,9 +47,10 @@ export default async function VendorProductsPage({
   const limit = ALLOWED_LIMITS.includes(requestedLimit) ? requestedLimit : 20
   const offset = (page - 1) * limit
 
-  const { data: packageInfoData } = await supabase
-    .rpc('get_vendor_package_info', { p_vendor_id: vendor.id })
-  const packageInfo = packageInfoData as VendorPackageInfo | null
+  const creditsEnabled = await isClickCreditsEnabled()
+  const packageInfo = creditsEnabled
+    ? ((await supabase.rpc('get_vendor_package_info', { p_vendor_id: vendor.id })).data as VendorPackageInfo | null)
+    : null
 
   let countQuery = supabase
     .from('products')
@@ -190,6 +192,7 @@ export default async function VendorProductsPage({
       statusFilter={statusFilter}
       categoryFilter={categoryFilter}
       packageInfo={packageInfo}
+      creditsEnabled={creditsEnabled}
     />
   )
 }
