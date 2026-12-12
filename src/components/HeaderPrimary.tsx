@@ -147,7 +147,7 @@ export function HeaderPrimary({ user, userFavorites, vendorProfile, navigationSe
               }}
               aria-expanded={isMegaOpen}
               aria-haspopup="dialog"
-              className={`roboto-mono-vintage font-medium ${isMegaOpen ? 'font-bold' : ''} hover:font-bold link-underline relative  px-3 md:px-2 py-3 text-md md:text-l hover:text-vintage-primary rounded-md transition-all duration-200 ease-in-out h-full flex items-center justify-center text-vintage-secondary hover:text-vintage-primary`}
+              className={`roboto-mono-vintage font-medium max-h-[50px] ${isMegaOpen ? 'font-bold' : ''} hover:font-bold link-underline relative  px-3 md:px-2 py-3 text-md md:text-l hover:text-vintage-primary rounded-md transition-all duration-200 ease-in-out h-full flex items-center justify-center text-vintage-secondary hover:text-vintage-primary`}
               aria-label="Menü öffnen"
             >
               Kleidung

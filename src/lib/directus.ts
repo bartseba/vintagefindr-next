@@ -1,6 +1,6 @@
 import 'server-only'
 
-import { createDirectus, rest, readItems, readItem } from '@directus/sdk'
+import { createDirectus, rest, readItems, readItem, aggregate } from '@directus/sdk'
 import { capitalizeFirstLetter } from '@/helper'
 
 const directusUrl = process.env.DIRECTUS_URL || ''
@@ -796,6 +796,8 @@ export interface HighlightGuide {
   heroImageUrl: string | null
   heroImageThumbUrl: string | null
   categoryName: string | null
+  categorySlug: string | null
+  publishedAt: string | null
   tags: HighlightGuideTag[]
   readingMinutes: number
 }
@@ -826,7 +828,8 @@ const GUIDE_FIELDS = [
   'slug',
   'excerpt',
   'body',
-  { category: ['name'] },
+  'published_at',
+  { category: ['name', 'slug'] },
   { tags: [{ tags_id: ['name', 'slug'] }] },
   { hero_image: ['id', 'type'] },
 ]
@@ -837,7 +840,8 @@ interface RawHighlightGuide {
   slug: string
   excerpt: string
   body: string
-  category: { name: string } | null
+  published_at: string | null
+  category: { name: string; slug: string } | null
   tags: Array<{ tags_id: { name: string; slug: string } | null }>
   hero_image: { id: string; type?: string | null } | null
 }
@@ -857,6 +861,8 @@ function mapHighlightGuide(raw: RawHighlightGuide): HighlightGuide {
     heroImageUrl: buildDirectusImageUrl(raw.hero_image, 'blockimage'),
     heroImageThumbUrl: buildDirectusImageUrl(raw.hero_image, 'thumbnail'),
     categoryName: raw.category?.name ?? null,
+    categorySlug: raw.category?.slug ?? null,
+    publishedAt: raw.published_at ?? null,
     tags,
     readingMinutes: estimateReadingMinutes(raw.body || raw.excerpt),
   }
@@ -924,6 +930,31 @@ async function fetchHighlightSection(filter: Record<string, unknown>): Promise<{
 /**
  * Ported from app/lib/directus.server.ts:1051 (getHighlightSectionBySlug).
  */
+/**
+ * Newest published guides in the highlight shape — fallback for the
+ * `/ratgeber` "Neu im Magazin" section when no `ratgeber_hero`
+ * highlight section is maintained in Directus.
+ */
+export async function getLatestHighlightGuides(limit = 5): Promise<HighlightGuide[]> {
+  if (!directusUrl) return []
+  const client = getDirectusClient()
+  try {
+    const guides = await client.request<RawHighlightGuide[]>(
+      readItems('guides', {
+        fields: GUIDE_FIELDS as unknown as string[],
+        filter: { status: { _eq: 'published' } } as unknown as Record<string, unknown>,
+        // `published_at` is often unset in the CMS — fall back to newest id.
+        sort: ['-published_at', '-id'],
+        limit,
+      })
+    )
+    return guides.map(mapHighlightGuide)
+  } catch (error) {
+    console.error('Failed to fetch latest guides:', error)
+    return []
+  }
+}
+
 export async function getHighlightSectionBySlug(slug: string) {
   return fetchHighlightSection({ slug: { _eq: slug } })
 }
@@ -1300,6 +1331,118 @@ export async function getGuidesByCategory(categoryId: number): Promise<Guide[]> 
     return guides.map(mapGuideItem)
   } catch (error) {
     console.error('Failed to fetch guides by category:', error)
+    return []
+  }
+}
+
+/**
+ * Full-text search over published guides (Directus `search` param —
+ * case-insensitive `_contains` across the collection's text fields).
+ * Backs the `/ratgeber?q=…` search hero.
+ */
+export async function searchGuides(query: string, limit = 24): Promise<Guide[]> {
+  if (!directusUrl || !query) return []
+  const client = getDirectusClient()
+  try {
+    const guides = await client.request<RawGuideListItem[]>(
+      readItems('guides', {
+        fields: GUIDE_LIST_FIELDS as unknown as string[],
+        search: query,
+        filter: { status: { _eq: 'published' } } as unknown as Record<string, unknown>,
+        sort: ['-published_at'],
+        limit,
+      })
+    )
+    return guides.map(mapGuideItem)
+  } catch (error) {
+    console.error('Failed to search guides:', error)
+    return []
+  }
+}
+
+/**
+ * Published guide count per (direct) category id, via a Directus
+ * `count` aggregate grouped by `category`. Feeds the `/ratgeber` Themen chips
+ * and topic grid; combine with `countWithChildren` for parent totals.
+ */
+export async function getGuideCountsByCategory(): Promise<Record<number, number>> {
+  if (!directusUrl) return {}
+  const client = getDirectusClient()
+  try {
+    const rows = (await client.request(
+      aggregate('guides', {
+        aggregate: { count: '*' },
+        groupBy: ['category'],
+        query: { filter: { status: { _eq: 'published' } } as unknown as Record<string, unknown>, limit: -1 },
+      })
+    )) as unknown as { category: number | null; count: string | number }[]
+    const counts: Record<number, number> = {}
+    for (const row of rows) {
+      if (row.category != null) counts[row.category] = Number(row.count) || 0
+    }
+    return counts
+  } catch (error) {
+    console.error('Failed to count guides by category:', error)
+    return {}
+  }
+}
+
+/** Total guide count of a category including all its descendants. */
+export function countWithChildren(category: GuideCategory, counts: Record<number, number>): number {
+  return (counts[category.id] ?? 0) + (category.children ?? []).reduce((sum, child) => sum + countWithChildren(child, counts), 0)
+}
+
+/**
+ * URL path of a guide category under `/ratgeber/`. Mirrors
+ * `CategoryTreeNode`: some CMS slugs already embed their parent path
+ * ("marken/…"), only bare slugs get the ancestor path prepended.
+ */
+export function guideCategoryPath(category: GuideCategory, ancestorPath = ''): string {
+  if (category.slug.includes('/')) return category.slug
+  return ancestorPath ? `${ancestorPath}/${category.slug}` : category.slug
+}
+
+export interface GuideSuggestion {
+  id: number
+  title: string
+  slug: string
+  thumbUrl: string | null
+}
+
+/**
+ * Lightweight autosuggest for the `/ratgeber` search hero: only matches
+ * title/excerpt (not body) and requests just the fields the dropdown shows.
+ */
+export async function suggestGuides(query: string, limit = 6): Promise<GuideSuggestion[]> {
+  if (!directusUrl || !query) return []
+  const client = getDirectusClient()
+  try {
+    const guides = await client.request<{ id: number; title: string; slug: string; hero_image: { id: string; type?: string | null } | null }[]>(
+      readItems('guides', {
+        fields: ['id', 'title', 'slug', { hero_image: ['id', 'type'] }] as unknown as string[],
+        filter: {
+          _and: [
+            { status: { _eq: 'published' } },
+            { _or: [{ title: { _icontains: query } }, { excerpt: { _icontains: query } }] },
+          ],
+        } as unknown as Record<string, unknown>,
+        sort: ['-published_at'],
+        limit,
+      })
+    )
+    // Title hits first, excerpt-only hits after (stable within each group).
+    const needle = query.toLowerCase()
+    const inTitle = (g: { title: string }) => (g.title.toLowerCase().includes(needle) ? 0 : 1)
+    return [...guides]
+      .sort((a, b) => inTitle(a) - inTitle(b))
+      .map((g) => ({
+        id: g.id,
+        title: g.title,
+        slug: g.slug,
+        thumbUrl: buildDirectusImageUrl(g.hero_image, 'thumbnail'),
+      }))
+  } catch (error) {
+    console.error('Failed to suggest guides:', error)
     return []
   }
 }

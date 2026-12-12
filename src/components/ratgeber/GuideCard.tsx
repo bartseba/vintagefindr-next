@@ -1,42 +1,55 @@
 import Link from 'next/link'
+import { BookOpen } from 'lucide-react'
 import type { Guide } from '@/lib/directus'
 
+function formatDate(iso: string | null | undefined): string | null {
+  if (!iso) return null
+  const date = new Date(iso)
+  if (Number.isNaN(date.getTime())) return null
+  return date.toLocaleDateString('de-DE', { day: 'numeric', month: 'short', year: 'numeric' })
+}
+
 export function GuideCard({ guide }: { guide: Guide }) {
+  const date = formatDate(guide.published_at)
+
   return (
-    <Link
-      href={`/ratgeber/${guide.slug}`}
-      className="block bg-white rounded-lg shadow-sm overflow-hidden hover:shadow-md transition-shadow vintage-border "
-    >
-      {guide.hero_image && (
-        // eslint-disable-next-line @next/next/no-img-element -- external Directus/Bunny image hosts, next/image adoption deferred (see migration plan problem #7)
-        <img
-          src={guide.hero_image}
-          alt={guide.title}
-          className="w-full h-48 object-cover"
-        />
-      )}
-      <div className="p-6">
-        <h3 className="text-xl font-semibold text-gray-900 mb-2">
-          {guide.title}
-        </h3>
-        <p className="text-gray-600 text-sm mb-4">
-          {guide.excerpt}
-        </p>
-        <div className="flex items-center justify-between">
-          {guide.tag_slugs && guide.tag_slugs.length > 0 && (
-            <div className="flex gap-2">
-              {guide.tag_slugs.slice(0, 2).map((tag) => (
-                <span
-                  key={tag}
-                  className="px-2 py-1 bg-gray-100 text-gray-600 rounded text-xs"
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
-          )}
-        </div>
+    <Link href={`/ratgeber/${guide.slug}`} className="group flex flex-col">
+      <div className="relative flex aspect-[16/10] items-center justify-center overflow-hidden rounded-2xl bg-vintage-silverGray">
+        {guide.hero_image ? (
+          // eslint-disable-next-line @next/next/no-img-element -- external Directus/Bunny image hosts, next/image adoption deferred (see migration plan problem #7)
+          <img
+            src={guide.hero_image}
+            alt={guide.title}
+            className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+            loading="lazy"
+          />
+        ) : (
+          <BookOpen aria-hidden="true" className="h-10 w-10 text-vintage-darkGray/30" />
+        )}
       </div>
+
+      {guide.tag_slugs && guide.tag_slugs.length > 0 && (
+        <div className="mt-4 flex flex-wrap gap-2">
+          {guide.tag_slugs.slice(0, 2).map((tag) => (
+            <span
+              key={tag}
+              className="text-xs font-semibold uppercase tracking-wider text-vintage-primary"
+            >
+              {tag}
+            </span>
+          ))}
+        </div>
+      )}
+
+      <h3 className="mt-2 text-xl font-semibold leading-snug text-vintage-darkGray group-hover:text-vintage-primary">
+        {guide.title}
+      </h3>
+      {guide.excerpt && (
+        <p className="mt-2 line-clamp-3 text-vintage-darkGray/70 leading-relaxed">
+          {guide.excerpt.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()}
+        </p>
+      )}
+      {date && <p className="mt-3 text-sm text-vintage-darkGray/60">{date}</p>}
     </Link>
   )
 }

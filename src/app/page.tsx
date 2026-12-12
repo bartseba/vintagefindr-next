@@ -75,6 +75,8 @@ function renderHomepageSection(
         <RatgeberHeroSection
           featuredGuide={data.highlightSection.featuredGuide}
           relatedGuides={data.highlightSection.guides}
+          section={data.highlightSection.section}
+          title="Aus dem Vintage Ratgeber"
         />
       ) : null
     case 'latest_products':

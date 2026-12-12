@@ -1,14 +1,10 @@
 import Link from 'next/link'
-import { headers } from 'next/headers'
 import type { Guide } from '@/lib/directus'
 import { sanitizeHTML } from '@/lib/sanitize'
 import ButtonPrimary from '@/components/ui/ButtonPrimary'
-import { companyName, siteUrl } from '@/constant/routes'
 import { GuideCard } from './GuideCard'
 
-export async function GuideView({ guide, relatedGuides }: { guide: Guide; relatedGuides: Guide[] }) {
-  const nonce = (await headers()).get('x-nonce') ?? undefined
-
+export function GuideView({ guide, relatedGuides }: { guide: Guide; relatedGuides: Guide[] }) {
   return (
     <div className="space-y-8">
       <article className="rounded-lg overflow-hidden bg-white vintage-border">
@@ -87,32 +83,6 @@ export async function GuideView({ guide, relatedGuides }: { guide: Guide; relate
         </div>
       )}
 
-      <script
-        type="application/ld+json"
-        nonce={nonce}
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'Article',
-            headline: guide.title,
-            description: guide.excerpt,
-            image: guide.hero_image || undefined,
-            datePublished: guide.published_at,
-            author: {
-              '@type': 'Organization',
-              name: companyName
-            },
-            publisher: {
-              '@type': 'Organization',
-              name: companyName,
-              logo: {
-                '@type': 'ImageObject',
-                url: `${siteUrl}/latest-02.png`
-              }
-            }
-          })
-        }}
-      />
     </div>
   )
 }

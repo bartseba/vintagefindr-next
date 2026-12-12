@@ -4,11 +4,15 @@ import type { Metadata } from 'next'
 import {
   getGuideCategories, buildCategoryTree, getGuideCategoryBySlugPath,
   getGuidesByCategory, getGuideBySlug, getRelatedGuides, getCategoryPath,
+  guideCategoryPath, estimateReadingMinutes,
+  type Guide, type GuideCategory,
 } from '@/lib/directus'
+import { JsonLd } from '@/components/JsonLd'
+import { breadcrumbListJsonLd, type BreadcrumbSegment } from '@/lib/breadcrumb'
 import { RatgeberShell } from '@/components/ratgeber/RatgeberShell'
 import { CategoryView } from '@/components/ratgeber/CategoryView'
 import { GuideView } from '@/components/ratgeber/GuideView'
-import { siteUrl } from '@/constant/routes'
+import { companyName, siteUrl } from '@/constant/routes'
 
 interface PageProps {
   params: Promise<{ slug: string[] }>
@@ -93,6 +97,97 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 }
 
+const FALLBACK_IMAGE = 'https://vintagefinder.b-cdn.net/og/vintage-ratgeber-guide.jpg'
+
+/** Start → Ratgeber → category chain (same URL rule as the sidebar). */
+function breadcrumbSegments(categories: GuideCategory[]): BreadcrumbSegment[] {
+  const segments: BreadcrumbSegment[] = [
+    { label: 'Start', href: '/' },
+    { label: 'Ratgeber', href: '/ratgeber' },
+  ]
+  let path = ''
+  for (const category of categories.filter(Boolean)) {
+    path = guideCategoryPath(category, path)
+    segments.push({ label: category.name, href: `/ratgeber/${path}` })
+  }
+  return segments
+}
+
+function plainText(html: string | null | undefined): string {
+  return (html ?? '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
+}
+
+function guideJsonLd(guide: Guide, categories: GuideCategory[]) {
+  const url = `${siteUrl}/ratgeber/${guide.slug}`
+  const crumbs = [...breadcrumbSegments(categories), { label: guide.title, href: `/ratgeber/${guide.slug}` }]
+  const wordCount = plainText(guide.body).split(/\s+/).filter(Boolean).length
+  const organization = { '@type': 'Organization', name: companyName, url: siteUrl }
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Article',
+        '@id': `${url}#article`,
+        headline: guide.title,
+        description: plainText(guide.seo_description || guide.excerpt) || undefined,
+        image: guide.hero_image || FALLBACK_IMAGE,
+        url,
+        mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+        inLanguage: 'de-DE',
+        // Only emit dates that are actually maintained in the CMS
+        // Directus returns zone-less datetimes; a plain ISO date is unambiguous
+        datePublished: guide.published_at?.slice(0, 10) || undefined,
+        dateModified: guide.published_at?.slice(0, 10) || undefined,
+        articleSection: categories[categories.length - 1]?.name,
+        keywords: guide.tag_slugs?.length ? guide.tag_slugs.join(', ') : undefined,
+        wordCount: wordCount || undefined,
+        timeRequired: `PT${estimateReadingMinutes(guide.body || guide.excerpt)}M`,
+        author: organization,
+        publisher: {
+          ...organization,
+          logo: { '@type': 'ImageObject', url: `${siteUrl}/latest-02.png` },
+        },
+        isPartOf: { '@type': 'CollectionPage', '@id': `${siteUrl}/ratgeber#webpage` },
+        breadcrumb: { '@id': `${url}#breadcrumb` },
+      },
+      { ...breadcrumbListJsonLd(crumbs), '@context': undefined, '@id': `${url}#breadcrumb` },
+    ],
+  }
+}
+
+function categoryJsonLd(category: GuideCategory, categories: GuideCategory[], guides: Guide[], pathname: string) {
+  const url = `${siteUrl}${pathname}`
+  const crumbs = breadcrumbSegments(categories.some((c) => c?.id === category.id) ? categories : [...categories, category])
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        '@id': `${url}#webpage`,
+        url,
+        name: `${category.name} – Vintage Ratgeber`,
+        description: plainText(category.intro_html) || `Alle Artikel zum Thema ${category.name} im Vintage Ratgeber`,
+        inLanguage: 'de-DE',
+        isPartOf: { '@type': 'CollectionPage', '@id': `${siteUrl}/ratgeber#webpage` },
+        breadcrumb: { '@id': `${url}#breadcrumb` },
+        mainEntity: {
+          '@type': 'ItemList',
+          numberOfItems: guides.length,
+          itemListElement: guides.map((guide, index) => ({
+            '@type': 'ListItem',
+            position: index + 1,
+            name: guide.title,
+            url: `${siteUrl}/ratgeber/${guide.slug}`,
+          })),
+        },
+      },
+      { ...breadcrumbListJsonLd(crumbs), '@context': undefined, '@id': `${url}#breadcrumb` },
+    ],
+  }
+}
+
 export default async function RatgeberCatchAllPage({ params }: PageProps) {
   const { slug } = await params
   const [data, allCategories] = await Promise.all([
@@ -103,8 +198,14 @@ export default async function RatgeberCatchAllPage({ params }: PageProps) {
 
   const categoryTree = buildCategoryTree(allCategories)
 
+  const jsonLd =
+    data.type === 'guide'
+      ? guideJsonLd(data.guide, data.breadcrumbs)
+      : categoryJsonLd(data.category, data.breadcrumbs, data.guides, `/ratgeber/${slug.join('/')}`)
+
   return (
     <RatgeberShell categoryTree={categoryTree} breadcrumbs={data.breadcrumbs}>
+      <JsonLd data={jsonLd} />
       {data.type === 'category' && <CategoryView category={data.category} guides={data.guides} />}
       {data.type === 'guide' && <GuideView guide={data.guide} relatedGuides={data.relatedGuides} />}
     </RatgeberShell>
