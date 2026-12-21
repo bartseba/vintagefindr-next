@@ -2,6 +2,7 @@ import 'server-only'
 
 import { createDirectus, rest, readItems, readItem, aggregate } from '@directus/sdk'
 import { capitalizeFirstLetter } from '@/helper'
+import { applyBrandPageOverride, BRAND_PAGE_OVERRIDE_FIELDS, type BrandPageOverride } from '@/lib/brandPageOverride'
 
 const directusUrl = process.env.DIRECTUS_URL || ''
 
@@ -482,6 +483,27 @@ interface RawBrandOrCategoryPage {
 }
 
 /**
+ * Reads the optional per-brand override for one `brand_pages` template (see
+ * `src/lib/brandPageOverride.ts`). Never fails the page: a missing
+ * collection, missing Public read permission or any other error just means
+ * "no override".
+ */
+async function getBrandPageOverride(brand: string, categoryHref: string): Promise<BrandPageOverride | null> {
+  try {
+    const response = await getDirectusClient().request<BrandPageOverride[]>(
+      readItems('brand_page_overrides', {
+        fields: [...BRAND_PAGE_OVERRIDE_FIELDS] as unknown as string[],
+        filter: { brand: { _eq: brand.toLowerCase() }, href: { _eq: categoryHref } } as unknown as Record<string, unknown>,
+        limit: 1,
+      })
+    )
+    return response[0] ?? null
+  } catch {
+    return null
+  }
+}
+
+/**
  * Ported from app/lib/directus.server.ts:150 (getBrandCategoryPage). Handles
  * `brand_pages` — templated copy with `{brand}` placeholders, resolved
  * against the brand segment in `path` (e.g. `vintage/adidas/jacken` →
@@ -492,6 +514,8 @@ export async function getBrandCategoryPage(path: string): Promise<CategoryPage |
   const client = getDirectusClient()
   try {
     const brandName = path.split('/')[1]
+    const categoryHref = `/${path.replace(`/${brandName}`, '')}`
+    const overridePromise = getBrandPageOverride(brandName, categoryHref)
     const response = await client.request<
       Array<{
         id: string | number
@@ -520,13 +544,14 @@ export async function getBrandCategoryPage(path: string): Promise<CategoryPage |
         deep: { faq_block: { faqs: { sort: ['sort'] } } } as unknown as Record<string, unknown>,
         limit: 1,
         filter: {
-          nav_items: { href: { _eq: `/${path.replace(`/${brandName}`, '')}` } },
+          nav_items: { href: { _eq: categoryHref } },
         } as unknown as Record<string, unknown>,
       })
     )
-    const data = response[0]
-    if (!data) return null
-    
+    const template = response[0]
+    if (!template) return null
+    const data = applyBrandPageOverride(template, await overridePromise)
+
     const replaceBrand = <T,>(text: T): T =>
       typeof text === 'string' ? (text.replaceAll('{brand}', capitalizeFirstLetter(brandName)) as unknown as T) : text
 
@@ -932,7 +957,7 @@ async function fetchHighlightSection(filter: Record<string, unknown>): Promise<{
  */
 /**
  * Newest published guides in the highlight shape — fallback for the
- * `/ratgeber` "Neu im Magazin" section when no `ratgeber_hero`
+ * `/ratgeber` "Neu im Ratgeber" section when no `ratgeber_hero`
  * highlight section is maintained in Directus.
  */
 export async function getLatestHighlightGuides(limit = 5): Promise<HighlightGuide[]> {

@@ -88,7 +88,7 @@ export default function RatgeberHeroSection({
   section,
   themen,
   allHref = "/ratgeber",
-  title = "Neu im Magazin",
+  title = "Neu im Ratgeber",
   className = "mb-[90px]",
 }: RatgeberHeroSectionProps) {
   const related = relatedGuides.slice(0, 4);
