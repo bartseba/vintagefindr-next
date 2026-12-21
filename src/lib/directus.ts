@@ -3,6 +3,7 @@ import 'server-only'
 import { createDirectus, rest, readItems, readItem, aggregate } from '@directus/sdk'
 import { capitalizeFirstLetter } from '@/helper'
 import { applyBrandPageOverride, BRAND_PAGE_OVERRIDE_FIELDS, type BrandPageOverride } from '@/lib/brandPageOverride'
+import { replaceBrandInText, replaceBrandInUrl, type BrandPlaceholder } from '@/lib/brandPlaceholder'
 
 const directusUrl = process.env.DIRECTUS_URL || ''
 
@@ -504,6 +505,28 @@ async function getBrandPageOverride(brand: string, categoryHref: string): Promis
 }
 
 /**
+ * Display name for a brand slug from the `brands` collection (e.g. `levis` →
+ * `Levi's`). Falls back to the capitalized slug if the brand isn't found.
+ */
+async function getBrandPlaceholder(slug: string): Promise<BrandPlaceholder> {
+  const normalizedSlug = slug.toLowerCase()
+  const fallback = { slug: normalizedSlug, name: capitalizeFirstLetter(normalizedSlug) }
+  try {
+    const response = await getDirectusClient().request<Array<{ brand?: string | null }>>(
+      readItems('brands', {
+        fields: ['brand'],
+        filter: { slug: { _eq: normalizedSlug } } as unknown as Record<string, unknown>,
+        limit: 1,
+      })
+    )
+    const name = response[0]?.brand?.trim()
+    return name ? { slug: normalizedSlug, name } : fallback
+  } catch {
+    return fallback
+  }
+}
+
+/**
  * Ported from app/lib/directus.server.ts:150 (getBrandCategoryPage). Handles
  * `brand_pages` — templated copy with `{brand}` placeholders, resolved
  * against the brand segment in `path` (e.g. `vintage/adidas/jacken` →
@@ -516,6 +539,7 @@ export async function getBrandCategoryPage(path: string): Promise<CategoryPage |
     const brandName = path.split('/')[1]
     const categoryHref = `/${path.replace(`/${brandName}`, '')}`
     const overridePromise = getBrandPageOverride(brandName, categoryHref)
+    const brandPromise = getBrandPlaceholder(brandName)
     const response = await client.request<
       Array<{
         id: string | number
@@ -552,13 +576,13 @@ export async function getBrandCategoryPage(path: string): Promise<CategoryPage |
     if (!template) return null
     const data = applyBrandPageOverride(template, await overridePromise)
 
-    const replaceBrand = <T,>(text: T): T =>
-      typeof text === 'string' ? (text.replaceAll('{brand}', capitalizeFirstLetter(brandName)) as unknown as T) : text
+    const brand = await brandPromise
+    const replaceBrand = <T,>(text: T): T => replaceBrandInText(text, brand)
 
     const replaceInArray = (arr?: Array<Record<string, unknown>>) =>
       (arr ?? []).map((item) => ({
         label: replaceBrand(item.label as string),
-        href: replaceBrand(item.href as string),
+        href: replaceBrandInUrl(item.href as string, brand),
       }))
 
     return {
@@ -567,7 +591,7 @@ export async function getBrandCategoryPage(path: string): Promise<CategoryPage |
       intro_html: replaceBrand(data.intro_html),
       seo_title: replaceBrand(data.seo_title),
       seo_description: replaceBrand(data.seo_description),
-      canonical_url: replaceBrand(data.canonical_url),
+      canonical_url: replaceBrandInUrl(data.canonical_url, brand),
       brand: brandName,
       keyword: data.keyword?.map((k) => ({ Name: replaceBrand(k.Name) })),
       altText: replaceBrand(data.alt),

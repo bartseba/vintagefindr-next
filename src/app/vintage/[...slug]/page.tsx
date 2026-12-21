@@ -7,6 +7,7 @@ import {
   getNavigationItemByHref, getHubContentPageById, getPopularBrands, type CategoryPage,
 } from '@/lib/directus'
 import { sanitizeHTML } from '@/lib/sanitize'
+import { toAbsoluteCanonical } from '@/lib/brandPlaceholder'
 import { siteUrl, companyName } from '@/constant/routes'
 import { HubContentPageView } from '@/components/HubContentPageView'
 import SeoFooter from '@/components/SeoFooter'
@@ -94,7 +95,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 
   const { categoryPage, categoryFilter } = data
-  const canonical = categoryPage.canonical_url ? `${siteUrl}${categoryPage.canonical_url}` : `${siteUrl}${pathname}`
+  const canonical = toAbsoluteCanonical(siteUrl, categoryPage.canonical_url, pathname)
 
   /**
    * Interim mitigation for pages indexed with zero products (root cause is
