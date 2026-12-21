@@ -38,7 +38,7 @@ export function RatgeberTopicGrid({
               <div className="flex items-baseline justify-between gap-3">
                 <h3 className="text-xl font-bold text-vintage-darkGray group-hover:text-vintage-primary">
                   {/* Stretched link: the whole tile is clickable, sub-links sit above it */}
-                  <Link href={`/ratgeber/${path}`} className="after:absolute after:inset-0">
+                  <Link href={category.href ?? `/ratgeber/${path}`} className="after:absolute after:inset-0">
                     {category.name}
                   </Link>
                 </h3>
@@ -56,7 +56,7 @@ export function RatgeberTopicGrid({
                   {children.map((child) => (
                     <li key={child.id}>
                       <Link
-                        href={`/ratgeber/${guideCategoryPath(child, path)}`}
+                        href={child.href ?? `/ratgeber/${guideCategoryPath(child, path)}`}
                         className="text-vintage-darkGray/60 hover:text-vintage-primary hover:underline"
                       >
                         {child.name}

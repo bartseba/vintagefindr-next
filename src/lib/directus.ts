@@ -1,4 +1,5 @@
 import 'server-only'
+import { cache } from 'react'
 
 import { createDirectus, rest, readItems, readItem, aggregate } from '@directus/sdk'
 import { capitalizeFirstLetter } from '@/helper'
@@ -1059,6 +1060,8 @@ export interface GuideCategory {
   children?: GuideCategory[]
   intro_html: string
   seo_title?: string
+  /** `/ratgeber/…` link target, set by `withCategoryHrefs` (canonical guide URL where the category shows a guide). */
+  href?: string
 }
 
 export interface GuideTeaserItem {
@@ -1446,10 +1449,29 @@ export function countWithChildren(category: GuideCategory, counts: Record<number
  * `CategoryTreeNode`: some CMS slugs already embed their parent path
  * ("marken/…"), only bare slugs get the ancestor path prepended.
  */
-export function guideCategoryPath(category: GuideCategory, ancestorPath = ''): string {
-  if (category.slug.includes('/')) return category.slug
-  return ancestorPath ? `${ancestorPath}/${category.slug}` : category.slug
-}
+export { guideCategoryPath } from '@/lib/guideLinks'
+
+/**
+ * Slugs of all published guides, deduplicated per request (`generateMetadata`
+ * and the page both need them). Used to point navigation links at each
+ * guide's canonical URL and to redirect URL variants to it.
+ */
+export const getPublishedGuideSlugs = cache(async (): Promise<Set<string>> => {
+  if (!directusUrl) return new Set()
+  try {
+    const guides = await getDirectusClient().request<Array<{ slug: string }>>(
+      readItems('guides', {
+        filter: { status: { _eq: 'published' } } as unknown as Record<string, unknown>,
+        fields: ['slug'],
+        limit: -1,
+      })
+    )
+    return new Set(guides.map((guide) => guide.slug).filter(Boolean))
+  } catch (error) {
+    console.error('Failed to fetch guide slugs:', error)
+    return new Set()
+  }
+})
 
 export interface GuideSuggestion {
   id: number

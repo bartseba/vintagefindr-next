@@ -9,7 +9,9 @@ import {
   countWithChildren,
   guideCategoryPath,
   getLatestHighlightGuides,
+  getPublishedGuideSlugs,
 } from '@/lib/directus'
+import { withCategoryHrefs } from '@/lib/guideLinks'
 import RatgeberHeroSection, { MagazinSectionHead } from '@/components/RatgeberHeroSection'
 import { RatgeberTopicGrid } from '@/components/ratgeber/RatgeberTopicGrid'
 import { RatgeberSearchHero } from '@/components/ratgeber/RatgeberSearchHero'
@@ -51,13 +53,14 @@ export default async function RatgeberIndexPage({
   const rawQ = (await searchParams).q
   const q = (Array.isArray(rawQ) ? rawQ[0] : rawQ)?.trim() ?? ''
 
-  const [allCategories, highlightSection, counts, results] = await Promise.all([
+  const [allCategories, highlightSection, counts, results, guideSlugs] = await Promise.all([
     getGuideCategories(),
     q ? Promise.resolve(null) : getHighlightSectionByPlacement('ratgeber_hero'),
     q ? Promise.resolve({} as Record<number, number>) : getGuideCountsByCategory(),
     q ? searchGuides(q) : Promise.resolve([]),
+    getPublishedGuideSlugs(),
   ])
-  const categoryTree = buildCategoryTree(allCategories)
+  const categoryTree = withCategoryHrefs(buildCategoryTree(allCategories), guideSlugs)
 
   // No `ratgeber_hero` section in the CMS → show the newest articles instead.
   const latest = !q && !highlightSection?.featuredGuide ? await getLatestHighlightGuides(5) : []
@@ -67,7 +70,7 @@ export default async function RatgeberIndexPage({
   const themen = categoryTree
     .map((category) => ({
       name: category.name,
-      href: `/ratgeber/${guideCategoryPath(category)}`,
+      href: category.href ?? `/ratgeber/${guideCategoryPath(category)}`,
       count: countWithChildren(category, counts),
     }))
     .filter((t) => t.count > 0)
@@ -101,7 +104,7 @@ export default async function RatgeberIndexPage({
             '@type': 'ListItem',
             position: index + 1,
             name: category.name,
-            url: `${siteUrl}/ratgeber/${guideCategoryPath(category)}`,
+            url: `${siteUrl}${category.href ?? `/ratgeber/${guideCategoryPath(category)}`}`,
           })),
         },
       },

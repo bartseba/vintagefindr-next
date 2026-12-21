@@ -78,10 +78,7 @@ export function RatgeberShell({ categoryTree, breadcrumbs, children }: RatgeberS
                         <span className="text-gray-900 font-medium">{crumb.name}</span>
                       ) : (
                         <Link
-                          href={`/ratgeber/${breadcrumbs
-                            .slice(0, index + 1)
-                            .map((c) => c?.slug)
-                            .join('/')}`}
+                          href={crumb.href ?? `/ratgeber/${crumb.slug}`}
                           className="hover:text-gray-700"
                         >
                           {crumb.name}

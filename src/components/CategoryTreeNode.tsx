@@ -22,20 +22,22 @@ interface CategoryTreeNodeProps {
 }
 
 // Helper function to check if current path matches or is a child of the category
-function isPathActive(pathname: string, categorySlug: string, children?: GuideCategory[]): boolean {
+function isPathActive(pathname: string, category: GuideCategory): boolean {
+  // Guide leaves link to the guide's canonical URL (e.g. /ratgeber/90er),
+  // which doesn't contain the parent category's slug — match the href too.
+  if (category.href && pathname === category.href) {
+    return true
+  }
+
   const pathSegments = pathname.replace('/ratgeber/', '').split('/')
 
   // Check if the category slug is in the path
-  if (pathSegments.includes(categorySlug)) {
+  if (pathSegments.includes(category.slug)) {
     return true
   }
 
   // Check if any child matches
-  if (children && children.length > 0) {
-    return children.some(child => isPathActive(pathname, child.slug, child.children))
-  }
-
-  return false
+  return (category.children ?? []).some(child => isPathActive(pathname, child))
 }
 
 export function CategoryTreeNode({ category, level, onLinkClick, ancestorPath = '' }: CategoryTreeNodeProps) {
@@ -43,7 +45,7 @@ export function CategoryTreeNode({ category, level, onLinkClick, ancestorPath = 
   const hasChildren = category.children && category.children.length > 0
 
   // Check if this category or any of its children are active
-  const isActive = isPathActive(pathname, category.slug, category.children)
+  const isActive = isPathActive(pathname, category)
 
   const [isOpen, setIsOpen] = useState(isActive)
 
@@ -90,7 +92,7 @@ export function CategoryTreeNode({ category, level, onLinkClick, ancestorPath = 
         )}
         {!hasChildren && <div className="w-6" />}
         <Link
-          href={`/ratgeber/${slugPath}`}
+          href={category.href ?? `/ratgeber/${slugPath}`}
           className="flex-1 text-md text-gray-700 hover:text-gray-900 font-bold"
           onClick={onLinkClick}
         >
@@ -124,7 +126,7 @@ export function CategoryTreeNode({ category, level, onLinkClick, ancestorPath = 
         )}
         {!hasChildren && <div className="w-5" />}
         <Link
-          href={`/ratgeber/${slugPath}`}
+          href={category.href ?? `/ratgeber/${slugPath}`}
           className="flex-1 text-sm text-gray-600 hover:text-gray-900"
           onClick={onLinkClick}
         >
