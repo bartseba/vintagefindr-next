@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { UserPlus, Mail, User, ArrowLeft } from 'lucide-react'
 import { Input } from '@/components/ui/Input'
@@ -32,6 +32,7 @@ interface FieldErrors {
  */
 export function RegisterForm() {
   const router = useRouter()
+  const pathname = usePathname()
   const searchParams = useSearchParams()
   const redirectTo = searchParams.get('redirectTo') || '/'
 
@@ -293,12 +294,13 @@ export function RegisterForm() {
             <div className="mt-6 text-center">
               <p className="text-gray-600">
                 Bereits registriert?{' '}
-                <Link
-                  href="?modal=login"
+                <button
+                  type="button"
+                  onClick={() => router.push(`${pathname}?modal=login`)}
                   className="text-vintage-primary hover:text-amber-700 font-medium"
                 >
                   Hier anmelden
-                </Link>
+                </button>
               </p>
             </div>
 

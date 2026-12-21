@@ -3,10 +3,12 @@ import type { Metadata } from 'next'
 import { headers } from 'next/headers'
 
 import {
-  getAllBrandHrefs, getBrandCategoryPage, getBrands, getCategoryPage, getSidebarNavigationItems,
+  getAllBrandHrefs, getBrandCategoryPage, getGuidesBySlugs, getPublishedGuideSlugs, getBrands, getCategoryPage, getSidebarNavigationItems,
   getNavigationItemByHref, getHubContentPageById, getPopularBrands, type CategoryPage,
 } from '@/lib/directus'
 import { sanitizeHTML } from '@/lib/sanitize'
+import { guidesForShopPage } from '@/lib/shopPageGuides'
+import { ShopPageGuides } from '@/components/ratgeber/ShopPageGuides'
 import { toAbsoluteCanonical } from '@/lib/brandPlaceholder'
 import { siteUrl, companyName } from '@/constant/routes'
 import { HubContentPageView } from '@/components/HubContentPageView'
@@ -116,18 +118,27 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 }
 
+/** Brand/category/decade guides that fit this shop page, for internal links into the Ratgeber. */
+async function loadShopPageGuides(slug: string[]) {
+  const guideSlugs = await getPublishedGuideSlugs()
+  return getGuidesBySlugs(guidesForShopPage(slug, guideSlugs))
+}
+
 export default async function VintageCategoryPage({ params }: PageProps) {
   const { slug } = await params
-  const data = await loadPageData(slug)
+  const [data, shopPageGuides] = await Promise.all([loadPageData(slug), loadShopPageGuides(slug)])
   if (!data) notFound()
 
   if (data.type === 'content_page') {
     const fullPath = `vintage/${slug.join('/')}`
     return (
-      <HubContentPageView
-        hubContentPage={data.hubContentPage}
-        breadcrumb={buildBreadcrumb(fullPath)}
-      />
+      <>
+        <HubContentPageView
+          hubContentPage={data.hubContentPage}
+          breadcrumb={buildBreadcrumb(fullPath)}
+        />
+        <ShopPageGuides guides={shopPageGuides} />
+      </>
     )
   }
 
@@ -198,6 +209,7 @@ export default async function VintageCategoryPage({ params }: PageProps) {
           </div>
         </div>
       </div>
+      <ShopPageGuides guides={shopPageGuides} />
       {categoryPage.faqBlock && (
         <div className="xl:container xl:m-auto xl:px-4 lg:px-0">
           <FaqBlockSection block={categoryPage.faqBlock} />

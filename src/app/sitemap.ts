@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next'
 import { siteUrl, routes, infoRoutes } from '@/constant/routes'
 import { getSitemapVintageUrls, getSitemapGuideUrls, getSitemapGuideCategoryUrls } from '@/lib/directus'
 import { isClickCreditsEnabled } from '@/lib/clickCredits'
+import { isMergedGuidePath } from '@/lib/guideLinks'
 
 /**
  * No `revalidate`/ISR here: the Directus client (`src/lib/directus.ts`)
@@ -53,8 +54,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   /**
    * Some `guide_categories` are 1:1 leaf wrappers around a single guide,
-   * slugged identically to that guide (e.g. category "pflege-reperieren"
-   * under "grundlagen" vs. guide slug "pflege-reperieren"). Since
+   * slugged identically to that guide (e.g. category "pflege-reparieren"
+   * under "grundlagen" vs. guide slug "pflege-reparieren"). Since
    * `getGuideBySlug`'s last-segment fallback (ratgeber/[...slug]/page.tsx)
    * resolves the nested category URL to the SAME guide anyway, keeping
    * both in the sitemap just duplicates content under two URLs — drop the
@@ -65,7 +66,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     (url) => !guideSlugLastSegments.has(url.split('/').pop())
   )
 
-  const allPaths = Array.from(new Set([...staticPaths, ...vintageUrls, ...guideUrls, ...dedupedGuideCategoryUrls]))
+  // Merged guides only redirect now (MERGED_GUIDES in lib/guideLinks.ts).
+  const guideSlugs = new Set(guideUrls.map((url) => url.replace(/^\/ratgeber\//, '')))
+  const ratgeberUrls = [...guideUrls, ...dedupedGuideCategoryUrls].filter((url) => !isMergedGuidePath(url, guideSlugs))
+
+  const allPaths = Array.from(new Set([...staticPaths, ...vintageUrls, ...ratgeberUrls]))
 
   return allPaths.map((path) => ({ url: `${siteUrl}${path}` }))
 }

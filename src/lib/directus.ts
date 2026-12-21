@@ -1519,6 +1519,29 @@ export async function suggestGuides(query: string, limit = 6): Promise<GuideSugg
 }
 
 /**
+ * Published guides for the given slugs, in the given order (missing or
+ * unpublished slugs are skipped). Feeds the "Passend dazu im Ratgeber"
+ * teasers on shop pages.
+ */
+export async function getGuidesBySlugs(slugs: string[]): Promise<Guide[]> {
+  if (!directusUrl || slugs.length === 0) return []
+  try {
+    const guides = await getDirectusClient().request<RawGuideListItem[]>(
+      readItems('guides', {
+        fields: GUIDE_LIST_FIELDS as unknown as string[],
+        filter: { slug: { _in: slugs }, status: { _eq: 'published' } } as unknown as Record<string, unknown>,
+        limit: slugs.length,
+      })
+    )
+    const bySlug = new Map(guides.map((guide) => [guide.slug, mapGuideItem(guide)]))
+    return slugs.map((slug) => bySlug.get(slug)).filter((guide): guide is Guide => !!guide)
+  } catch (error) {
+    console.error('Failed to fetch guides by slugs:', error)
+    return []
+  }
+}
+
+/**
  * Ported from app/lib/directus.server.ts:828 (getGuideBySlug).
  */
 export async function getGuideBySlug(slug: string): Promise<Guide | null> {

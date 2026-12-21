@@ -30,22 +30,22 @@ export const RATGEBER_FAQ: RatgeberFaqItem[] = [
     question: 'Wie erkenne ich echtes Vintage?',
     answer:
       'Die wichtigsten Hinweise liefern Etikett und Verarbeitung: Logo-Design und Aufbau des Labels, Herkunftsland, Pflegeetikett, Material sowie Nähte. Viele Marken haben ihre Tags über die Jahrzehnte mehrfach verändert, dadurch lassen sich Stücke recht genau datieren.',
-    href: '/ratgeber/vintage-erkennen-guide',
-    linkLabel: 'Vintage erkennen',
+    href: '/ratgeber/labels-tags-datieren',
+    linkLabel: 'Vintage Labels datieren',
   },
   {
     question: 'Welche Größe passt bei Vintage-Kleidung?',
     answer:
       'Vintage-Größen fallen oft anders aus als heutige Größen, und amerikanische Marken sind häufig weiter geschnitten. Verlass dich deshalb nicht auf die Größe auf dem Etikett, sondern vergleiche die angegebenen Maße wie Brustbreite und Länge mit einem Teil, das dir gut passt.',
-    href: '/ratgeber/marken/vintage-sizing-guide',
-    linkLabel: 'Vintage Sizing Guide',
+    href: '/ratgeber/groessen-masse',
+    linkLabel: 'Größen & Maße',
   },
   {
     question: 'Wie wasche ich Vintage-Kleidung richtig?',
     answer:
       'Wasche Vintage-Teile auf links, bei niedriger Temperatur (meist 30 °C) im Schonwaschgang und mit mildem Waschmittel. Verzichte auf den Trockner und lass die Kleidung an der Luft trocknen. Empfindliche Materialien wie Wolle wäschst du besser von Hand.',
-    href: '/ratgeber/vintage-waschen-guide',
-    linkLabel: 'Vintage richtig waschen',
+    href: '/ratgeber/pflege-reparieren',
+    linkLabel: 'Vintage waschen & pflegen',
   },
   {
     question: 'Wie erkenne ich gefälschte Vintage-Kleidung?',

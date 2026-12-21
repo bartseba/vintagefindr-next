@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import {
   Settings,
   CircleHelp as HelpCircle,
@@ -28,6 +29,16 @@ interface SlideMenuNavProps {
 }
 
 export function SlideMenuNav({ user, vendorProfile, onClose }: SlideMenuNavProps) {
+  const router = useRouter();
+  const pathname = usePathname();
+
+  // A button, not a link: `?modal=login` URLs were crawled by Google as
+  // duplicates of every page (seen as referring URLs in Search Console).
+  const openLogin = () => {
+    onClose();
+    router.push(`${pathname}?modal=login`);
+  };
+
   // Quick actions for vendors
   const vendorActions = [
     {
@@ -210,15 +221,14 @@ export function SlideMenuNav({ user, vendorProfile, onClose }: SlideMenuNavProps
               <UserPlus className="h-4 w-4" />
               Jetzt registrieren
             </Link>
-            <Link
-              href="?modal=login"
-              rel="nofollow"
-              onClick={onClose}
+            <button
+              type="button"
+              onClick={openLogin}
               className="flex items-center justify-center gap-2 w-full p-3 border border-gray-300 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition-colors"
             >
               <LogIn className="h-4 w-4" />
               Anmelden
-            </Link>
+            </button>
           </div>
           <p className="text-xs text-gray-500 text-center mt-4">
             100% Kostenlos
