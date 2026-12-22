@@ -180,6 +180,9 @@ interface CategorySearchProps {
   breadcrumb?: BreadcrumbSegment[];
   popularBrands?: PopularBrand[];
   categoryFilter?: string;
+  /** Algolia `brand` values for brand pages (see `brandFacetValues`); the
+   * `brand` slug alone misses brands indexed under another name. */
+  brandFacetValues?: string[];
   showCategoryFilter?: boolean;
 }
 
@@ -197,9 +200,10 @@ export function CategorySearch({
   breadcrumb,
   popularBrands,
   categoryFilter,
+  brandFacetValues,
   showCategoryFilter,
 }: CategorySearchProps) {
-  const cfg = buildConfigure({ brand });
+  const cfg = buildConfigure({ brand, brandValues: brandFacetValues });
   const [showFilters, setShowFilters] = useState(false);
   const searchQuery = useTextStore((state) => state.searchQuery);
   const setSearchQueryStore = useTextStore((state) => state.setSearchQuery);

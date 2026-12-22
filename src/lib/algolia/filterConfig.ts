@@ -1,6 +1,14 @@
-export function buildConfigure({ brand, tags }: { brand?: string; tags?: string[] }): string[][] {
+import { brandFacetFilter } from './brandFacet'
+
+/**
+ * `brandValues` (from `brandFacetValues`) wins over the raw `brand` slug: the
+ * slug alone misses brands indexed under another name (`ralphlauren` vs
+ * `Polo Ralph Lauren`).
+ */
+export function buildConfigure({ brand, brandValues, tags }: { brand?: string; brandValues?: string[]; tags?: string[] }): string[][] {
   const facetFilters: string[][] = []
-  if (brand) facetFilters.push([`brand:${brand}`])
+  if (brandValues?.length) facetFilters.push(...brandFacetFilter(brandValues))
+  else if (brand) facetFilters.push([`brand:${brand}`])
   if (tags?.length) {
     facetFilters.push(tags.map((t) => `tags:"${t}"`))
   }

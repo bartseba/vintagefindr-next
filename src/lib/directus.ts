@@ -5,6 +5,7 @@ import { createDirectus, rest, readItems, readItem, aggregate } from '@directus/
 import { capitalizeFirstLetter } from '@/helper'
 import { applyBrandPageOverride, BRAND_PAGE_OVERRIDE_FIELDS, type BrandPageOverride } from '@/lib/brandPageOverride'
 import { replaceBrandInText, replaceBrandInUrl, type BrandPlaceholder } from '@/lib/brandPlaceholder'
+import { brandFacetValues } from '@/lib/algolia/brandFacet'
 
 const directusUrl = process.env.DIRECTUS_URL || ''
 
@@ -461,6 +462,9 @@ export interface CategoryPage {
   canonical_url?: string
   default_sort?: 'newest' | 'price_asc' | 'price_desc'
   brand?: string
+  /** Values of the Algolia `brand` attribute this page lists (see
+   * `brandFacetValues`); set for brand root and brand × category pages. */
+  brandFacetValues?: string[]
   altText?: string
   keyword?: Array<{ Name?: string }>
   seo_footer?: SeoFooterData
@@ -482,6 +486,9 @@ interface RawBrandOrCategoryPage {
   keyword?: Array<{ Name?: string }>
   seo_footer?: SeoFooterData
   faq_block?: RawFaqBlock
+  /** `brands` collection only. */
+  slug?: string
+  brand?: string
 }
 
 /**
@@ -594,6 +601,7 @@ export async function getBrandCategoryPage(path: string): Promise<CategoryPage |
       seo_description: replaceBrand(data.seo_description),
       canonical_url: replaceBrandInUrl(data.canonical_url, brand),
       brand: brandName,
+      brandFacetValues: brandFacetValues(brand.slug, brand.name),
       keyword: data.keyword?.map((k) => ({ Name: replaceBrand(k.Name) })),
       altText: replaceBrand(data.alt),
       seo_brand_footer: data.seo_brand_footer ? {
@@ -638,7 +646,9 @@ export async function getBrands(path: string): Promise<CategoryPage | null> {
         limit: 1,
       })
     )
-    return response[0] ?? null
+    const page = response[0]
+    if (!page) return null
+    return { ...page, brandFacetValues: brandFacetValues(page.slug, page.brand) }
   } catch (error) {
     console.error('Failed to fetch brand page:', error)
     return null

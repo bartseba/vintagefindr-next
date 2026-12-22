@@ -1,0 +1,42 @@
+{
+  "_note": "Alte Directus-Werte vor der Keyword-Optimierung vom 22.12.2026 – zum Zurückdrehen. Neu angelegte brand_page_overrides stehen unter created (zum Rückgängigmachen löschen).",
+  "HubContentPage": {
+    "3": {
+      "introText": "<p>Adidas Vintage Kleidung aus den 80ern, 90ern und 2000ern steht für klassischen Retro- und Oldschool-Sportswear mit den drei Streifen, Trefoil-Logo und lockeren Schnitten. Von Jacken über Pullover bis zu Hosen und Sneakern findest du hier vielseitige Retro- und Second-Hand-Teile.</p>"
+    },
+    "4": {
+      "introHeadline": "Nike Vintage",
+      "introText": "<p>Nike Vintage Kleidung aus den 80ern, 90ern und 2000ern steht für klassischen Sportswear- und Streetwear-Style mit großem Swoosh-Logo, kräftigen Farben und lockeren Schnitten. Von Hoodies über T-Shirts bis zu Sneakern findest du hier echte 90s Nike Teile.</p>",
+      "seoTitle": "Nike Vintage Hoodies, T-Shirts & Sneaker aus den 90ern",
+      "seoDescription": "Nike Vintage Kleidung: Hoodies, T-Shirts, Sneaker, Trackpants und Pullover aus den 80ern und 90ern – aus unabhängigen Vintage-Shops in Deutschland."
+    }
+  },
+  "brand_page_overrides": {
+    "1": {
+      "intro_html": "<p>Mit den drei Streifen an der Seite sind <strong>Vintage Adidas Shorts</strong> echte Sport-Klassiker. Hier findest du <strong>Retro Adidas Shorts</strong> von Track- und Laufshorts über Fußball- und Trainingsshorts bis zu lässigen Sweatshorts – viele aus leichtem Nylon oder Polyester, mit elastischem Bund und kurzem Bein. Zu Sneakern und Tennissocken wirken sie typisch retro, mit Oversize-Shirt oder Track-Jacke entsteht ein entspannter Sportswear-Look. Weil jedes Teil <strong>Adidas Shorts Second Hand</strong> ist, sind Größen und Farben oft nur einmal verfügbar – ein Blick lohnt sich also regelmäßig.</p>"
+    }
+  },
+  "brand_pages": {
+    "33": {
+      "seo_description": "{brand} Vintage Polos: Piqué, Streifen, Retro-Farben – easy zu tragen."
+    },
+    "36": {
+      "seo_description": "{brand} Vintage Pullover: Strick, Hoodies, Sweatshirts – für Alltag."
+    }
+  },
+  "category_pages": {
+    "296": {
+      "seo_title": "Vintage Polo Shirts – Ralph Lauren & Lacoste aus den 90ern",
+      "seo_description": "Second-Hand Polo Shirts von Ralph Lauren, Lacoste und Tommy Hilfiger aus den 80ern und 90ern mit gestickten Logos und Wappen.",
+      "intro_html": "<p>Vintage Polo Shirts von Ralph Lauren, Lacoste, Tommy Hilfiger und Fred Perry aus den 80ern und 90ern bringen klassische Eleganz direkt in deinen Alltag. Kombiniere sie mit <a href=\"/vintage/hosen/chinos\">Chinos</a> für einen smarten Look oder mit <a href=\"/vintage/hosen/jeans\">Jeans</a> für entspannte Tage. Mit Second-Hand Polo Shirts und einem <a href=\"/vintage/pullover/cardigans\">Cardigan</a> darüber kreierst du deinen unverwechselbaren Vintage Style.</p>"
+    }
+  },
+  "guides": {
+    "47": {
+      "_note": "marken/adidas-vintage-guide: nur ein Absatz ergänzt (\"Im Sommer gehören <a href=/vintage/adidas/hosen/shorts>Vintage Adidas Shorts</a> …\"). Zum Zurückdrehen diesen Absatz aus body entfernen."
+    }
+  },
+  "created": {
+    "brand_page_overrides": [5, 6, 7, 8]
+  }
+}

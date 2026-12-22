@@ -17,6 +17,7 @@ import { FaqBlockSection } from '@/components/FaqBlockSection'
 import { CategorySearch } from '@/components/algolia/CategorySearch'
 import { buildBreadcrumb, breadcrumbListJsonLd } from '@/lib/breadcrumb'
 import { buildCategoryFilter } from '@/lib/algolia/filterConfig'
+import { brandFilterString, combineFilters } from '@/lib/algolia/brandFacet'
 import { searchProducts } from '@/lib/algolia/search'
 
 export const dynamic = 'force-dynamic'
@@ -66,8 +67,15 @@ async function loadPageData(slug: string[]) {
 
   const brandHrefs = await getAllBrandHrefs()
   const categoryFilter = buildCategoryFilter(slug, brandHrefs)
+  /**
+   * What the page actually lists: category AND brand. Server-side checks
+   * (noindex for empty pages, JSON-LD ItemList) must use this, not the bare
+   * category filter, or an empty brand page counts the category's products
+   * from every other brand.
+   */
+  const productFilter = combineFilters(categoryFilter, brandFilterString(categoryPage.brandFacetValues ?? []))
 
-  return { type: 'category_page' as const, categoryPage, fullPath, categoryFilter }
+  return { type: 'category_page' as const, categoryPage, fullPath, categoryFilter, productFilter }
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -96,18 +104,19 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     }
   }
 
-  const { categoryPage, categoryFilter } = data
+  const { categoryPage, productFilter } = data
   const canonical = toAbsoluteCanonical(siteUrl, categoryPage.canonical_url, pathname)
 
   /**
    * Interim mitigation for pages indexed with zero products (root cause is
    * a Shopify-sync reconciliation gap outside this repo, see Nov 2026 SEO
    * audit) — `follow` stays on so internal links/breadcrumbs still get
-   * crawled, only the empty listing itself is kept out of the index. Skips
-   * the check when there's no category filter (e.g. a brand-root page with
-   * no category segments) since emptiness can't be determined that way.
+   * crawled, only the empty listing itself is kept out of the index. Uses
+   * the category AND brand filter, so an empty brand page doesn't count other
+   * brands' products. Skips the check when there's neither (no way to tell
+   * emptiness then).
    */
-  const hasProducts = categoryFilter ? (await searchProducts(categoryFilter, 1)).length > 0 : true
+  const hasProducts = productFilter ? (await searchProducts(productFilter, 1)).length > 0 : true
 
   return {
     title: categoryPage.seo_title,
@@ -142,7 +151,7 @@ export default async function VintageCategoryPage({ params }: PageProps) {
     )
   }
 
-  const { categoryPage, fullPath, categoryFilter } = data
+  const { categoryPage, fullPath, categoryFilter, productFilter } = data
   const sidebarItems = await getSidebarNavigationItems()
   const popularBrands = await getPopularBrands()
   const defaultSortIndex = fullPath.includes('neuester-drop') ? 'products_new' : undefined
@@ -157,7 +166,7 @@ export default async function VintageCategoryPage({ params }: PageProps) {
    * shopping-engine pattern), not `/go/[productId]` — that's our own
    * tracking interstitial, noindex'd, and not a stable per-product target.
    */
-  const listedProducts = categoryFilter ? await searchProducts(categoryFilter, 20) : []
+  const listedProducts = productFilter ? await searchProducts(productFilter, 20) : []
   const itemListJsonLd = listedProducts.length > 0 ? {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
@@ -204,6 +213,7 @@ export default async function VintageCategoryPage({ params }: PageProps) {
               breadcrumb={breadcrumb}
               popularBrands={popularBrands}
               categoryFilter={categoryFilter}
+              brandFacetValues={categoryPage.brandFacetValues}
               showCategoryFilter={showCategoryFilter}
             />
           </div>
