@@ -275,7 +275,7 @@ export function VendorRegisterForm({ starterClicks, creditsEnabled }: VendorRegi
             <div className="inline-flex items-center gap-2 bg-green-50 border border-green-200 text-green-800 px-4 py-2 rounded-lg">
               <Gift className="h-5 w-5" />
               <span className="font-semibold">
-                {creditsEnabled ? `Startguthaben: ${starterClicks} kostenlose Klicks` : 'In der Startphase kostenlos für alle Händler'}
+                {creditsEnabled ? `Startguthaben: ${starterClicks} kostenlose Klicks` : 'Kostenlos für alle Händler'}
               </span>
             </div>
 

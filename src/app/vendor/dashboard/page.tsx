@@ -382,7 +382,7 @@ export default async function VendorDashboardPage() {
                 </div>
                 <div className="ml-4 flex-1">
                   <h3 className="text-lg font-medium text-green-800">
-                    {companyName} ist in der Startphase kostenlos
+                    {companyName} ist kostenlos für dich
                   </h3>
                   <p className="mt-2 text-sm text-green-700">
                     Deine freigegebenen Produkte sind ohne Paket und ohne Klickguthaben öffentlich sichtbar.

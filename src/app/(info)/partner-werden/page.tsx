@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: "Partner werden – Dein Vintage-Shop auf VintageFindr",
     description: creditsEnabled
       ? "Präsentiere Vintage-Kleidung auf VintageFindr – Plattform für Vintage-Liebhaber. Prepaid-Klickguthaben flexibel aufladen. CSV-Import möglich."
-      : "Präsentiere Vintage-Kleidung auf VintageFindr – Plattform für Vintage-Liebhaber. In der Startphase kostenlos. CSV-Import möglich.",
+      : "Präsentiere Vintage-Kleidung auf VintageFindr – Plattform für Vintage-Liebhaber. Kostenlos für alle Händler. CSV-Import möglich.",
     alternates: { canonical: `${siteUrl}/partner-werden` },
   }
 }
@@ -31,13 +31,13 @@ export default async function PartnerWerdenPage() {
       <header className="text-center mb-14">
         <h1 className="text-3xl sm:text-4xl font-bold text-vintage-secondary">Mehr Käufer für deinen Vintage-Shop – ohne Fixkosten</h1>
         <p className="mt-4 text-lg text-gray-600 max-w-3xl mx-auto">
-          {companyName} bringt deinen Shop vor Käufer, die gezielt nach Vintage suchen – nach Marke, Kategorie und Größe. Kein Abo, kein Risiko. {creditsEnabled ? `Starte mit ${starterClicks} kostenlosen Klicks.` : 'In der Startphase komplett kostenlos.'}
+          {companyName} bringt deinen Shop vor Käufer, die gezielt nach Vintage suchen – nach Marke, Kategorie und Größe. Kein Abo, kein Risiko. {creditsEnabled ? `Starte mit ${starterClicks} kostenlosen Klicks.` : 'Komplett kostenlos.'}
         </p>
 
         <div className="mt-6">
           <div className="inline-flex items-center gap-2 bg-green-50 border border-green-200 text-green-800 px-4 py-2 rounded-lg">
             <Gift className="h-5 w-5" />
-            <span className="font-semibold">{creditsEnabled ? `Neue Partner starten mit ${starterClicks} kostenlosen Klicks – kein Risiko, jederzeit kündbar.` : 'In der Startphase kostenlos für alle Händler – kein Risiko, jederzeit kündbar.'}</span>
+            <span className="font-semibold">{creditsEnabled ? `Neue Partner starten mit ${starterClicks} kostenlosen Klicks – kein Risiko, jederzeit kündbar.` : 'Kostenlos für alle Händler – kein Risiko, jederzeit kündbar.'}</span>
           </div>
         </div>
 
@@ -84,7 +84,7 @@ export default async function PartnerWerdenPage() {
               <CheckCircle2 className="h-5 w-5 text-vintage-secondary" />
               <p className="font-semibold text-vintage-secondary">Transparente Kosten</p>
             </div>
-            <p className="text-gray-700">{creditsEnabled ? `${starterClicks} Klicks gratis – du siehst sofort ob's funktioniert. Danach nur echte Klicks, flexibel aufladbar.` : 'In der Startphase fallen keine Kosten an – keine Pakete, kein Klickguthaben.'}</p>
+            <p className="text-gray-700">{creditsEnabled ? `${starterClicks} Klicks gratis – du siehst sofort ob's funktioniert. Danach nur echte Klicks, flexibel aufladbar.` : 'Es fallen keine Kosten an – keine Pakete, kein Klickguthaben.'}</p>
           </div>
         </div>
       </section>
@@ -128,9 +128,9 @@ export default async function PartnerWerdenPage() {
               <div className="grid grid-cols-[20px_auto] gap-4">
                 <CheckCircle2 className="h-5 w-5 text-green-600 mt-0.5 block" />
                 <div>
-                  <p className="font-semibold text-vintage-secondary">Kostenlos in der Startphase</p>
+                  <p className="font-semibold text-vintage-secondary">Kostenlos für alle Händler</p>
                   <p className="text-gray-700">
-                    Während der Startphase ist {companyName} für alle Händler kostenlos – keine Pakete, kein Klickguthaben, keine Zahlungsdaten nötig.
+                    {companyName} ist für alle Händler kostenlos – keine Pakete, kein Klickguthaben, keine Zahlungsdaten nötig.
                   </p>
                 </div>
               </div>
@@ -200,7 +200,7 @@ export default async function PartnerWerdenPage() {
             <p className="mt-3 text-gray-700">
               {creditsEnabled
                 ? `Keine Grundgebühr, keine Abo-Kosten. Du lädst dein Klickguthaben flexibel auf (Prepaid-System). Neue Partner erhalten ${starterClicks} kostenlose Klicks zum Start.`
-                : `In der Startphase ist ${companyName} kostenlos – keine Grundgebühr, keine Abo-Kosten, keine Klickpakete.`}
+                : `${companyName} ist kostenlos – keine Grundgebühr, keine Abo-Kosten, keine Klickpakete.`}
             </p>
           </details>
 
