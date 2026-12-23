@@ -71,11 +71,6 @@ export function Footer({ partner = true, showPrice = true }: FooterProps) {
                     Hilfe
                   </Link>
                 </li>
-                <li>
-                  <Link href={footerLinks.jobs} prefetch={false} className="hover:underline">
-                    Jobs
-                  </Link>
-                </li>
               </ul>
             </nav>
 

@@ -38,6 +38,21 @@ Bereits indexiert, nicht einreichen: `/ratgeber`, `/ratgeber/labels-tags-datiere
 
 Optional, falls an Tag 2 noch Kontingent übrig ist: https://vintagefindr.de/ratgeber/trikots (gecrawlt, nicht indexiert; „retro trikots“ hat vor allem Kaufabsicht).
 
+## Tag 3 – Shop-Seiten (Marken-Fix und Keyword-Optimierung vom 22.12.2026)
+
+Diese Seiten zeigen seit dem Marken-Fix Produkte oder haben neue Texte. Status laut `inspect_urls` am 22.12.:
+
+| ✓ | URL | Status | Ziel-Keyword (Volumen/Monat) |
+|---|---|---|---|
+| [ ] | https://vintagefindr.de/vintage/ralphlauren/oberteile/polos | nicht bekannt | vintage ralph lauren polo (1.600) |
+| [ ] | https://vintagefindr.de/vintage/tommy-hilfiger | nicht bekannt | tommy hilfiger vintage |
+| [ ] | https://vintagefindr.de/vintage/tommy-hilfiger/oberteile/polos | nicht bekannt | tommy hilfiger polo vintage |
+| [ ] | https://vintagefindr.de/vintage/thenorthface/jacken | 5xx (Crawl 15.10.) | vintage north face jacket |
+| [ ] | https://vintagefindr.de/vintage/nike/pullover | gecrawlt, nicht indexiert | nike vintage sweatshirt (1.300) |
+| [ ] | https://vintagefindr.de/vintage/adidas/pullover | gecrawlt, nicht indexiert | adidas retro pullover (1.900) |
+| [ ] | https://vintagefindr.de/vintage/ralphlauren | indexiert, nur neu crawlen lassen | ralph lauren vintage |
+| [ ] | https://vintagefindr.de/vintage/nike | indexiert, nur neu crawlen lassen | nike vintage sweatshirt |
+
 ## Danach
 
 - Nach 2–4 Wochen den Status erneut prüfen. Ziel laut Plan: ≥ 30 indexierte Guides nach 4 Wochen.

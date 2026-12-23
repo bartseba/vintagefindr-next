@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { isBot } from '@/lib/botDetection'
 
 /**
  * Refreshes the Supabase auth session on every request so Server Components
@@ -23,6 +24,21 @@ export async function proxy(request: NextRequest) {
     const url = request.nextUrl.clone()
     url.pathname = pathname.toLowerCase()
     return NextResponse.redirect(url, 308)
+  }
+
+  // `/go/[productId]` is our click-tracking interstitial (noindex), linked
+  // 60× from every listing. SEO-tool crawlers (SE Ranking, Ahrefs, …) walked
+  // thousands of these, each one rendering a page and querying Supabase on
+  // the single container, until real category pages timed out (Cloudflare
+  // 524, Dec 2026). Bots get an immediate, render-free 403 + noindex header
+  // instead; real visitors are unaffected.
+  if (pathname.startsWith('/go/') && isBot(request.headers.get('user-agent'))) {
+    return new NextResponse(null, {
+      status: 403,
+      // no-store: Cloudflare caches per URL, not per user agent — a cached
+      // bot 403 must never be served to a real visitor of the same /go/ link.
+      headers: { 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'no-store' },
+    })
   }
 
   // Nonce-based CSP, following Next.js's own documented pattern

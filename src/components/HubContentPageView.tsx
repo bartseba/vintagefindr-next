@@ -49,19 +49,18 @@ export async function HubContentPageView({ hubContentPage, breadcrumb = [] }: Hu
           dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbListJsonLd(breadcrumb)) }}
         />
       )}
-      <div className="relative h-[260px] overflow-hidden border-b border-gray-50 bg-vintage-darkGray">
-        <div className="xl:container mx-auto px-4 py-8 flex items-center gap-2 justify-center relative h-[260px] flex-col">
-
-
+      {/* min-h, not a fixed height: longer SEO headlines/intros must grow the hero instead of being clipped. */}
+      <div className="relative min-h-[260px] border-b border-gray-50 bg-vintage-darkGray">
+        <div className="xl:container mx-auto px-4 py-10 flex items-center gap-2 justify-center relative min-h-[260px] flex-col text-center">
           {hubContentPage.introHeadline && (
-            <h1 className="font-playfair text-[44px] xl:text-[52px] max-w-[450px] size-auto text-white">
+            <h1 className="font-playfair text-[34px] leading-tight md:text-[42px] xl:text-[48px] max-w-3xl text-white">
               {hubContentPage.introHeadline}
             </h1>
           )}
 
           {hubContentPage.introText && (
             <div
-              className="prose prose-sm mt-3 max-w-4xl text-white hover:prose-a:underline text-center"
+              className="prose prose-sm mt-3 max-w-3xl text-white/90 prose-strong:text-white prose-a:text-white prose-a:underline prose-a:underline-offset-2 hover:prose-a:text-vintage-secondary500 text-center"
               dangerouslySetInnerHTML={{ __html: sanitizeHTML(hubContentPage.introText) }}
             />
           )}

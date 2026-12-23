@@ -2,6 +2,7 @@ import { headers } from 'next/headers'
 import { createHash } from 'crypto'
 import { supabasePublic } from '@/lib/supabase/public'
 import { withUtm } from '@/lib/utm'
+import { isBot } from '@/lib/botDetection'
 
 /**
  * Shared by the full-page `/go/[productId]` route and the intercepted
@@ -24,33 +25,6 @@ export interface GoRedirectData {
   targetUrl: string
   productTitle: string
   vendorName: string
-}
-
-const BOT_PATTERNS = [
-  /bot/i,
-  /crawler/i,
-  /spider/i,
-  /scraper/i,
-  /curl/i,
-  /wget/i,
-  /python/i,
-  /java(?!script)/i,
-  /go-http-client/i,
-  /axios/i,
-  /postman/i,
-  /insomnia/i,
-  /headless/i,
-  /phantom/i,
-  /selenium/i,
-  /playwright/i,
-  /puppeteer/i,
-  /facebookexternalhit/i,
-]
-
-function isBot(userAgent: string | null): boolean {
-  if (!userAgent) return true
-  if (userAgent.length < 10) return true
-  return BOT_PATTERNS.some((pattern) => pattern.test(userAgent))
 }
 
 const clickRateLimiter = new Map<string, { count: number; resetAt: number }>()

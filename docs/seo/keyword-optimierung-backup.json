@@ -1,6 +1,9 @@
 {
   "_note": "Alte Directus-Werte vor der Keyword-Optimierung vom 22.12.2026 – zum Zurückdrehen. Neu angelegte brand_page_overrides stehen unter created (zum Rückgängigmachen löschen).",
   "HubContentPage": {
+    "27": {
+      "introText": "<p>Ralph Lauren Vintage Kleidung aus den 80ern und 90ern steht für klassische amerikanische Eleganz mit dem ikonischen Polo-Reiter-Logo. Von Polos bis zu Hemden im Oxford-Stil findest du hier vielseitige Retro-Teile für einen zeitlosen und eleganten Look.</p>"
+    },
     "3": {
       "introText": "<p>Adidas Vintage Kleidung aus den 80ern, 90ern und 2000ern steht für klassischen Retro- und Oldschool-Sportswear mit den drei Streifen, Trefoil-Logo und lockeren Schnitten. Von Jacken über Pullover bis zu Hosen und Sneakern findest du hier vielseitige Retro- und Second-Hand-Teile.</p>"
     },
@@ -36,7 +39,13 @@
       "_note": "marken/adidas-vintage-guide: nur ein Absatz ergänzt (\"Im Sommer gehören <a href=/vintage/adidas/hosen/shorts>Vintage Adidas Shorts</a> …\"). Zum Zurückdrehen diesen Absatz aus body entfernen."
     }
   },
+  "ProductSliderBlock": {
+    "11": { "query": "brand:\"Levi's\"" },
+    "12": { "query": "brand:\"levi's\"" },
+    "35": { "query": "brand:\"Ralph Lauren\"" },
+    "36": { "query": "brand:\"ralph lauren\"" }
+  },
   "created": {
-    "brand_page_overrides": [5, 6, 7, 8]
+    "brand_page_overrides": [5, 6, 7, 8, 9]
   }
 }
