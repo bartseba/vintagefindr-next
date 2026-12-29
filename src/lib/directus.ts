@@ -1113,6 +1113,12 @@ export interface Guide {
   tag_slugs: string[]
   teaser?: GuideTeaserItem
   teaser_list?: GuideTeaserListEntry[]
+  /** Only loaded by `getGuideBySlug` (detail page), see `GUIDE_EXTRA_FIELDS`. */
+  hero_image_alt?: string | null
+  hero_image_credit?: string | null
+  product_query?: string | null
+  product_slider_title?: string | null
+  product_link?: string | null
 }
 
 /**
@@ -1551,6 +1557,31 @@ export async function getGuidesBySlugs(slugs: string[]): Promise<Guide[]> {
   }
 }
 
+// Image/slider fields added Dec 2026. Fetched in a separate request so a
+// missing field permission on the API token (403, like `seo_keywords`) only
+// drops these extras instead of taking the whole guide page down.
+const GUIDE_EXTRA_FIELDS = [
+  'hero_image_alt', 'hero_image_credit', 'product_query', 'product_slider_title', 'product_link',
+] as const
+
+type GuideExtras = Pick<Guide, (typeof GUIDE_EXTRA_FIELDS)[number]>
+
+async function getGuideExtras(client: ReturnType<typeof getDirectusClient>, id: number): Promise<GuideExtras> {
+  try {
+    const rows = await client.request<GuideExtras[]>(
+      readItems('guides', {
+        fields: [...GUIDE_EXTRA_FIELDS] as unknown as string[],
+        filter: { id: { _eq: id } } as unknown as Record<string, unknown>,
+        limit: 1,
+      })
+    )
+    return rows[0] ?? {}
+  } catch (error) {
+    console.error('Failed to fetch guide image/slider fields:', error)
+    return {}
+  }
+}
+
 /**
  * Ported from app/lib/directus.server.ts:828 (getGuideBySlug).
  */
@@ -1568,7 +1599,9 @@ export async function getGuideBySlug(slug: string): Promise<Guide | null> {
         limit: 1,
       })
     )
-    return guides[0] ? mapGuideItem(guides[0]) : null
+    if (!guides[0]) return null
+    const guide = mapGuideItem(guides[0])
+    return { ...guide, ...(await getGuideExtras(client, guide.id)) }
   } catch (error) {
     console.error('Failed to fetch guide by slug:', error)
     return null

@@ -68,6 +68,9 @@ interface ProductSliderBlockProps {
   /** Only meaningful when source is SUPABASE: which column `query` filters
    * on. NEWEST ignores `query` entirely. */
   supabaseField?: SupabaseSliderField | null
+  /** Render nothing instead of the empty state when the query has no hits
+   * (used on Ratgeber guides, where an empty block would look broken). */
+  hideWhenEmpty?: boolean
 }
 
 /**
@@ -78,7 +81,7 @@ interface ProductSliderBlockProps {
  * the empty-state behavior (`EmptyState`, not `EmptyStateV2`) matches what's
  * already shown for the category-teaser cards on the same pages.
  */
-export async function ProductSliderBlock({ title, query, titleTag, variant, showAllHref, tabs = [], indexName, source, supabaseField }: ProductSliderBlockProps) {
+export async function ProductSliderBlock({ title, query, titleTag, variant, showAllHref, tabs = [], indexName, source, supabaseField, hideWhenEmpty = false }: ProductSliderBlockProps) {
   const isSecondary = variant === 'SECONDARY'
   const displayTitle = title?.trim() || 'Produkte'
   const Tag = titleTag ?? 'h2'
@@ -101,6 +104,7 @@ export async function ProductSliderBlock({ title, query, titleTag, variant, show
   }
 
   const hits = await fetchHits(query, isSecondary ? 10 : 12, indexName, source, supabaseField)
+  if (hideWhenEmpty && hits.length === 0) return null
 
   return (
     <section>

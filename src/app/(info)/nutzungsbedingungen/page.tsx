@@ -44,12 +44,12 @@ export default function Terms() {
           </section>
 
           <section>
-            <h2 className="text-2xl font-semibold text-gray-900 mb-4">§ 2a Geschäftsmodell, Vergütung und Ranking</h2>
+            <h2 className="text-2xl font-semibold text-gray-900 mb-4">§ 2a Geschäftsmodell und Ranking</h2>
             <p className="mb-2">
-              (1) {companyName} finanziert sich durch kostenpflichtige Weiterleitungen zu Partnerhändlern. Händler buchen Klick-Pakete beim Betreiber, um ihre Produkte auf der Plattform zu präsentieren.
+              (1) Die Präsentation von Produkten auf {companyName} ist für Händler kostenlos. Händler zahlen weder für die Aufnahme ihrer Produkte noch für Weiterleitungen zu ihrem Shop.
             </p>
             <p className="mb-2">
-              (2) Die Vergütung durch Händler beeinflusst nicht die Auswahl oder Sortierung der Produkte. Das Ranking der Suchergebnisse basiert primär auf der Relevanz (Übereinstimmung mit dem Suchbegriff), der Aktualität des Angebots sowie ggf. gewählten Filtereinstellungen des Nutzers. Es erfolgt keine bevorzugte Platzierung allein aufgrund der Zahlung von Entgelten.
+              (2) Sollten Händler künftig kostenpflichtige Zusatzleistungen buchen können, beeinflussen solche Zahlungen nicht die Auswahl oder Sortierung der Produkte. Das Ranking der Suchergebnisse basiert primär auf der Relevanz (Übereinstimmung mit dem Suchbegriff), der Aktualität des Angebots sowie ggf. gewählten Filtereinstellungen des Nutzers. Es erfolgt keine bevorzugte Platzierung allein aufgrund der Zahlung von Entgelten.
             </p>
             <p className="mb-2">
               (3) Durch die Nutzung der Plattform entstehen dem Nutzer keine Kosten gegenüber {companyName}.
@@ -271,7 +271,7 @@ export default function Terms() {
           </section>
 
         <p className="text-sm text-gray-500 mt-8">
-          Stand: März 2026
+          Stand: Dezember 2026
         </p>
       </div>
     </div>

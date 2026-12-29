@@ -81,9 +81,9 @@ export default function AGB() {
           </p>
         </section>
         <section>
-          <h2 className="text-2xl font-semibold text-gray-900 mb-4">§ 7 Leistungen des Betreibers und Koppelung an das Klickkontingent</h2>
+          <h2 className="text-2xl font-semibold text-gray-900 mb-4">§ 7 Leistungen des Betreibers</h2>
           <p className="mb-2">
-            (1) Der Betreiber stellt den Zugang zur Plattform im Rahmen des jeweils gebuchten Pakets zur Verfügung. Der Umfang der Leistungen, insbesondere die öffentliche Sichtbarkeit der Produktlistings und die Funktionsfähigkeit der Weiterleitungslinks, richtet sich zwingend nach dem jeweils aktuell verfügbaren Klickkontingent aus den vom Händler erworbenen Prepaid-Klickpaketen.
+            (1) Der Betreiber stellt den Zugang zur Plattform kostenlos zur Verfügung (§ 9). Die Leistungen umfassen insbesondere die öffentliche Darstellung der freigegebenen Produktlistings des Händlers und die Weiterleitungslinks zu seinem Shop.
           </p>
           <p className="mb-2">
             (2) Der Betreiber bemüht sich um eine hohe Verfügbarkeit, übernimmt jedoch keine Garantie für eine unterbrechungsfreie Nutzung.
@@ -97,7 +97,7 @@ export default function AGB() {
           </p>
           <ul className="list-disc list-inside space-y-2 mb-2 ml-4">
             <li>
-              <strong>(a) Verfügbarkeit eines aktiven Klickpakets:</strong> Produkte von Händlern ohne aktives oder verbrauchtes Klickguthaben werden nicht öffentlich angezeigt (siehe § 7 Abs. 4, No-Credit-Sperre).
+              <strong>(a) Aktives Händlerkonto:</strong> Angezeigt werden die freigegebenen Produktlistings aktiver Händlerkonten. Eine Zahlung ist dafür nicht erforderlich.
             </li>
             <li>
               <strong>(b) Chronologische Sortierung:</strong> Die standardmäßige Anzeige erfolgt chronologisch nach dem Zeitpunkt der Einstellung bzw. letzten Aktualisierung des Produkts (neueste zuerst).
@@ -116,7 +116,7 @@ export default function AGB() {
             (3a) <strong>Keine differenzierte Behandlung (Art. 7 P2B-VO):</strong> Der Betreiber bietet auf der Plattform keine eigenen Produkte an und vertreibt auch keine Produkte über verbundene Unternehmen. Eine differenzierte Behandlung einzelner Händler (z. B. durch bevorzugte Sichtbarkeit oder abweichende Zugangsbedingungen) findet nicht statt, sofern nicht sachliche Gründe (z. B. Sicherheitsmaßnahmen, Missbrauchsvermeidung oder Qualitätsanforderungen) eine unterschiedliche Behandlung erfordern.
           </p>
           <p className="mb-2">
-            (4) <strong>Abhängigkeit der Sichtbarkeit (No-Credit-Sperre):</strong> Verfügt das Händlerkonto über kein aktives oder ein verbrauchtes Klickkontingent (0 Klicks), ist der Betreiber berechtigt, sämtliche Produktlistings des Händlers für die öffentliche Ansicht zu sperren oder die Weiterleitungsfunktionen zu deaktivieren. In diesem Fall bleibt das Händlerkonto als Verwaltungseinheit (Backend) bestehen, die Produkte werden jedoch nicht mehr öffentlich auf der Plattform angezeigt. Die Sichtbarkeit wird nach Erwerb und Gutschrift eines neuen Prepaid-Klickpakets wiederhergestellt.
+            (4) <strong>Sichtbarkeit:</strong> Freigegebene Produktlistings aktiver Händlerkonten werden öffentlich angezeigt. Eine Einschränkung der Sichtbarkeit erfolgt nur aus den in § 8 genannten Gründen; sie hängt nicht von Zahlungen des Händlers ab.
           </p>
           <p className="mb-2">
             (5) <strong>Shopify-Integration:</strong> Der Betreiber synchronisiert ausschließlich im Shopify-Store hinterlegte Produktdaten (Titel, Beschreibung, Bilder, Preise, Lagerbestand). Es findet keine Übertragung oder Verarbeitung von Endkundendaten (Bestelldaten, Käuferinformationen) statt. Die Verantwortung für die Richtigkeit der im Shopify-Store hinterlegten Daten verbleibt beim Händler. Bei Nutzung der Shopify-Integration werden Produktbilder vom Shopify-CDN auf das Content Delivery Network des Betreibers (Bunny CDN) übertragen, um eine einheitliche und performante Darstellung zu gewährleisten. Bestandsänderungen werden in Echtzeit über Webhooks synchronisiert. Bei Deinstallation der Shopify-App werden sämtliche Produktlistings des Händlers deaktiviert und der gespeicherte Zugriffstoken unwiderruflich gelöscht.
@@ -189,32 +189,12 @@ export default function AGB() {
         </section>
 
         <section>
-          <h2 className="text-2xl font-semibold text-gray-900 mb-4">§ 9 Entgelte, Zahlungsabwicklung, Prepaid-Klickpakete</h2>
+          <h2 className="text-2xl font-semibold text-gray-900 mb-4">§ 9 Entgelte</h2>
           <p className="mb-2">
-            (1) Die Kontoführung ist grundsätzlich kostenfrei. Die Nutzung der Sichtbarkeit erfordert den Erwerb von Klickpaketen.
+            (1) Die Nutzung der Plattform ist für Händler kostenlos. Für Registrierung, Kontoführung, die Aufnahme und Darstellung der Produktlistings sowie für Weiterleitungen (Klicks) zum Shop des Händlers fallen keine Entgelte an. Zahlungsdaten werden nicht benötigt.
           </p>
           <p className="mb-2">
-            (1a) <strong>Einmaliges Startguthaben:</strong> Neue Händler erhalten bei erfolgreicher Registrierung und Freischaltung ihres Kontos einmalig ein kostenloses Startguthaben. Dieses Startguthaben umfasst derzeit 150 Klicks und ist <strong>12 Monate (365 Tage) ab Registrierung</strong> gültig. Das Startguthaben ist <strong>einmalig, nicht übertragbar und nicht auszahlbar</strong>. Nach Ablauf der Gültigkeitsdauer oder Verbrauch des Startguthabens ist der Erwerb kostenpflichtiger Klickpakete erforderlich, um die Sichtbarkeit der Produktlistings aufrechtzuerhalten (siehe § 7 Abs. 4, No-Credit-Sperre). Ein Anspruch auf erneute Gewährung eines Startguthabens besteht nicht.
-          </p>
-          <p className="mb-2">
-            (2) Der Kaufpreis für ein Prepaid-Klickpaket ist unmittelbar mit Kauf fällig.
-          </p>
-          <p className="mb-2">
-            (3) Die Abrechnung erfolgt über externe Zahlungsdienstleister (derzeit Stripe).
-          </p>
-          <p className="mb-2">
-            (4) <strong>Gültigkeit/Verfall/Verlängerung:</strong> Prepaid-Klicks sind ab Kaufdatum 12 Monate nutzbar. Händler können in den letzten 30 Tagen vor Ablauf eine Verlängerung um 6 Monate beantragen. Der Betreiber entscheidet über die Verlängerung nach billigem Ermessen (§ 315 BGB). Maßgebliche Kriterien für die Verlängerung sind insbesondere:
-          </p>
-          <ul className="list-disc list-inside space-y-2 mb-2 ml-4">
-            <li>Die durchschnittliche Aktualität der Listings des Händlers in den letzten 6 Monaten (keine veralteten „Leichen");</li>
-            <li>Das Fehlen von berechtigten Nutzerbeschwerden wegen Nicht-Verfügbarkeit von Produkten;</li>
-            <li>Die technische Integrität des Händlershops (funktionierende Weiterleitungslinks).</li>
-          </ul>
-          <p className="mb-2">
-            (5) Eine Auszahlung oder Erstattung von Prepaid-Guthaben ist ausgeschlossen, es sei denn, der Betreiber hat eine etwaige Nichtnutzbarkeit zu vertreten (siehe hierzu § 13 Abs. 5).
-          </p>
-          <p className="mb-2">
-            (6) Preisänderungen gelten nur für zukünftige Käufe.
+            (2) Der Betreiber kann künftig zusätzliche kostenpflichtige Leistungen anbieten. Solche Leistungen werden für den Händler nur wirksam, wenn er sie gesondert und ausdrücklich bucht. Eine automatische Umstellung bestehender Händlerkonten auf ein kostenpflichtiges Modell findet nicht statt; die Sichtbarkeit der Produktlistings wird nicht ohne vorherige ausdrückliche Zustimmung des Händlers von einer Zahlung abhängig gemacht.
           </p>
         </section>
 
@@ -312,7 +292,7 @@ export default function AGB() {
             (1) Der Vertrag läuft auf unbestimmte Zeit.
           </p>
           <p className="mb-2">
-            (2) <strong>Ordentliche Kündigung durch den Händler:</strong> Der Händler kann den Nutzungsvertrag jederzeit mit einer Frist von 14 Tagen kündigen. Nach Wirksamkeit der Kündigung bleibt nicht genutztes Klickguthaben entsprechend der regulären Gültigkeitsdauer (§ 9 Abs. 4) für eine Reaktivierung des Kontos erhalten; eine Auszahlung erfolgt gemäß Abs. 5 nicht.
+            (2) <strong>Ordentliche Kündigung durch den Händler:</strong> Der Händler kann den Nutzungsvertrag jederzeit mit einer Frist von 14 Tagen kündigen.
           </p>
           <p className="mb-2">
             (3) <strong>Beendigung durch den Betreiber:</strong> Der Betreiber kann den Vertrag ordentlich mit einer Frist von 30 Tagen kündigen (Art. 3 Abs. 2 P2B-VO). Das Recht zur außerordentlichen Kündigung aus wichtigem Grund bleibt unberührt. Ein wichtiger Grund liegt insbesondere vor, wenn der Händler trotz Abmahnung wiederholt gegen wesentliche Pflichten aus § 4 oder § 8 verstößt.
@@ -320,14 +300,6 @@ export default function AGB() {
           <p className="mb-2">
             (4) <strong>Begründungspflicht:</strong> Der Betreiber wird eine Kündigung gegenüber dem Händler auf einem dauerhaften Datenträger begründen, wobei die Gründe dem Katalog aus § 8 Abs. 1a entsprechen müssen.
           </p>
-          <p className="mb-2">
-            (5) <strong>Guthabenerstattung bei Unnutzbarkeit:</strong> Eine Auszahlung ungenutzten Guthabens ist grundsätzlich ausgeschlossen. Eine Erstattung des Restwerts (pro rata) erfolgt jedoch ausnahmsweise, wenn das Guthaben für den Händler unnutzbar wird und der Betreiber dies zu vertreten hat. Fälle der Unnutzbarkeit sind insbesondere:
-          </p>
-          <ul className="list-disc list-inside space-y-2 mb-2 ml-4">
-            <li>Die endgültige, vollständige Einstellung des Plattformbetriebs durch den Betreiber;</li>
-            <li>Eine außerordentliche Kündigung durch den Händler wegen einer nachgewiesenen, erheblichen und dauerhaften Pflichtverletzung des Betreibers;</li>
-            <li>Die endgültige Beendigung des Accounts durch den Betreiber, sofern kein Verschulden des Händlers vorliegt.</li>
-          </ul>
         </section>
         <section>
           <h2 className="text-2xl font-semibold text-gray-900 mb-4">§ 14 Datenschutz und technische Dienstleister</h2>
@@ -363,7 +335,7 @@ export default function AGB() {
             (1) <strong>Status:</strong> Dieses Angebot richtet sich ausschließlich an gewerbliche Anbieter. Der Händler versichert, <strong>Unternehmer gemäß § 14 BGB</strong> zu sein.
           </p>
           <p className="mb-2">
-            (2) <strong>Ausschluss Widerruf:</strong> Im Geschäftsverkehr zwischen Unternehmern (B2B) besteht <strong>kein gesetzliches Widerrufsrecht</strong> gemäß §§ 312g, 355 BGB. Eine solche Rückgabemöglichkeit für Klickpakete wird ausdrücklich nicht eingeräumt.
+            (2) <strong>Ausschluss Widerruf:</strong> Im Geschäftsverkehr zwischen Unternehmern (B2B) besteht <strong>kein gesetzliches Widerrufsrecht</strong> gemäß §§ 312g, 355 BGB. Für etwaige kostenpflichtige Leistungen (§ 9 Abs. 2) wird eine solche Rückgabemöglichkeit nicht eingeräumt.
           </p>
         </section>
 
@@ -381,7 +353,7 @@ export default function AGB() {
         </section>
 
         <p className="text-sm text-gray-500 mt-8">
-          Stand: Februar 2026
+          Stand: Dezember 2026
         </p>
       </div>
     </div>
