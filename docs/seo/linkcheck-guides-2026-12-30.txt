@@ -1,0 +1,100 @@
+/vintage 200  index,follow
+/vintage/2000s 200 0 noindex,follow
+/vintage/70s 200 0 noindex,follow
+/vintage/80s 200 0 noindex,follow
+/vintage/90s 200 0 noindex,follow
+/vintage/accessoires/muetzen-huete-caps 200 42 index,follow
+/vintage/adidas 200  index,follow
+/vintage/adidas/hosen/shorts 200 470 index,follow
+/vintage/adidas/pullover 200 212 index,follow
+/vintage/arcteryx 200 0 noindex,follow
+/vintage/asics 000 0 noindex,follow
+/vintage/berghaus 000 0 noindex,follow
+/vintage/carhartt 200  index,follow
+/vintage/carhartt/hosen 103  index,follow
+/vintage/champion 200  index,follow
+/vintage/columbia 103  index,follow
+/vintage/diadora 000  index,follow
+/vintage/dickies 000  index,follow
+/vintage/dkny 000  index,follow
+/vintage/ellesse 000  index,follow
+/vintage/fila 200  index,follow
+/vintage/hosen 000  index,follow
+/vintage/hosen/baggypants 103  index,follow
+/vintage/hosen/cargo 103  index,follow
+/vintage/hosen/chinos 103  index,follow
+/vintage/hosen/cord 200 859 index,follow
+/vintage/hosen/jeans 200 2204 index,follow
+/vintage/hosen/jogginghosen 200 859 index,follow
+/vintage/hosen/latzhosen 200 859 index,follow
+/vintage/hosen/shorts 200 1657 index,follow
+/vintage/hosen/skate 200 859 index,follow
+/vintage/hosen/trackpants 200 859 index,follow
+/vintage/jack-wolfskin 200 0 noindex,follow
+/vintage/jacken 200 436 index,follow
+/vintage/jacken/bomber 200 436 index,follow
+/vintage/jacken/daunen 200 436 index,follow
+/vintage/jacken/jeansjacken 200 436 index,follow
+/vintage/jacken/lederjacken 200 436 index,follow
+/vintage/jacken/shell 200 436 index,follow
+/vintage/jacken/sport 200 436 index,follow
+/vintage/jacken/windbreaker 200 436 index,follow
+/vintage/kappa 200  index,follow
+/vintage/kleider 200 0 noindex,follow
+/vintage/lacoste 200  index,follow
+/vintage/levis 200  index,follow
+/vintage/luxury 200 0 noindex,follow
+/vintage/mammut 200 0 noindex,follow
+/vintage/nautica 200 0 noindex,follow
+/vintage/new-balance 200  index,follow
+/vintage/nike 200  index,follow
+/vintage/oberteile/fleece 200 0 noindex,follow
+/vintage/oberteile/fleece/jacken 200 436 index,follow
+/vintage/oberteile/hemden 200 514 index,follow
+/vintage/oberteile/hemden/jacken 200 950 index,follow
+/vintage/oberteile/hoodie 200 1314 index,follow
+/vintage/oberteile/longsleeves 200 0 noindex,follow
+/vintage/oberteile/polos 200 524 index,follow
+/vintage/oberteile/shirts 200 1390 index,follow
+/vintage/patagonia 200  index,follow
+/vintage/polo-sport 200 7372 index,follow
+/vintage/pullover 000 7372 index,follow
+/vintage/pullover/cardigans 200 1314 index,follow
+/vintage/pullover/strickpullover 200 1314 index,follow
+/vintage/pullover/sweatshirt 200 1314 index,follow
+/vintage/puma 200  index,follow
+/vintage/ralphlauren 200  index,follow
+/vintage/reebok 200  index,follow
+/vintage/salomon 200 0 noindex,follow
+/vintage/schuhe/hiking 200 0 noindex,follow
+/vintage/sergio-tacchini 200 0 noindex,follow
+/vintage/skate 200 0 noindex,follow
+/vintage/sneaker 200 0 noindex,follow
+/vintage/sneaker/court 200 0 noindex,follow
+/vintage/sneaker/hightops 200 0 noindex,follow
+/vintage/sneaker/lowtops 200 0 noindex,follow
+/vintage/sneaker/running 200 0 noindex,follow
+/vintage/sport 200 0 noindex,follow
+/vintage/sport/basketball 200 0 noindex,follow
+/vintage/sport/fussballtrikots 404  noindex
+/vintage/sport/nfl 200 0 noindex,follow
+/vintage/sport/tennis 200 0 noindex,follow
+/vintage/stone-island 404  noindex
+/vintage/stoneisland 200  index,follow
+/vintage/stoneisland/jacken 200 1 index,follow
+/vintage/stoneisland/pullover 200 11 index,follow
+/vintage/stussy 200  index,follow
+/vintage/thenorthface 200  index,follow
+/vintage/thenorthface/jacken 200 72 index,follow
+/vintage/thenorthface/jacken/daunen 200 72 index,follow
+/vintage/thrasher 200 0 noindex,follow
+/vintage/tommy-hilfiger 200  index,follow
+/vintage/trainingsjacken 200 5 index,follow
+/vintage/trikots 200  index,follow
+/vintage/trikots/fussball 200 0 noindex,follow
+/vintage/umbro 200  index,follow
+/vintage/vans 200  index,follow
+/vintage/workwear 000  index,follow
+/vintage/workwear/hosen 000  index,follow
+/vintage/workwear/overalls 000  index,follow
+/vintage/wrangler 000  index,follow

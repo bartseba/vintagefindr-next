@@ -1,6 +1,7 @@
 import { headers } from 'next/headers'
 import { createHash } from 'crypto'
 import { supabasePublic } from '@/lib/supabase/public'
+import { getSupabaseAdminClientOrNull } from '@/lib/supabase/server'
 import { withUtm } from '@/lib/utm'
 import { isBot } from '@/lib/botDetection'
 
@@ -131,7 +132,10 @@ export async function getGoRedirectData(productId: string): Promise<GoRedirectDa
   }
 
   if (withinRateLimit) {
-    const { data: trackResult, error: trackError } = await supabasePublic.rpc('track_product_click', {
+    // Service-role client: track_product_click is not executable by anon
+    // (it deducts vendor click credits).
+    const trackClient = getSupabaseAdminClientOrNull() ?? supabasePublic
+    const { data: trackResult, error: trackError } = await trackClient.rpc('track_product_click', {
       p_product_id: product.id,
       p_vendor_id: product.vendor_id,
       p_ip_hash: ipHash,

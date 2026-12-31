@@ -25,12 +25,10 @@ interface RatgeberHeroSectionProps {
 // Tag slugs that map to real shop categories — link out to the shop, everything else
 // renders as a plain (non-clickable) label.
 const SHOP_CATEGORY_SLUGS: Record<string, string> = {
+  // Only targets with products: empty category pages are noindex and must not be linked.
   jacken: "/vintage/jacken",
-  sneaker: "/vintage/sneaker",
-  y2k: "/vintage/y2k",
-  workwear: "/vintage/workwear",
+  y2k: "/ratgeber/y2k",
   trikots: "/vintage/trikots",
-  fleece: "/vintage/oberteile/fleece",
 };
 
 function plainText(html: string, maxLength?: number): string {

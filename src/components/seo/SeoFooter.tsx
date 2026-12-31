@@ -41,8 +41,8 @@ export default function SeoFooter() {
                             <ul className="flex flex-col lg:flex-row text-sm gap-2 mt-2">
                                 <li><p className="text-vintage-darkGray font-medium">Beliebte Kategorien:</p></li>
                                 <li><Link href="/vintage/jacken" className="font-medium underline">Vintage Jacken</Link></li>
-                                <li><Link href="/vintage/sneaker" className="font-medium underline">Vintage Sneaker</Link></li>
-                                <li><Link href="/vintage/y2k" className="font-medium underline">Y2K Mode</Link></li>
+                                <li><Link href="/ratgeber/90er" className="font-medium underline">90er Mode</Link></li>
+                                <li><Link href="/ratgeber/y2k" className="font-medium underline">Y2K Mode</Link></li>
                                 <li><Link href="/vintage/trikots" className="font-medium underline">Vintage Trikots</Link></li>
                             </ul>
                         </div>
@@ -75,10 +75,10 @@ export default function SeoFooter() {
                             <ul className="flex flex-col lg:flex-row text-sm gap-2 mt-2">
                                 <li><p className="text-vintage-darkGray font-medium">Vintage Styles:</p></li>
                                 <li><Link href="/vintage/jacken" className="font-medium underline">Jacken</Link></li>
-                                <li><Link href="/vintage/sneaker" className="font-medium underline">Sneaker</Link></li>
+                                <li><Link href="/vintage/oberteile/hoodie" className="font-medium underline">Hoodies</Link></li>
                                 <li><Link href="/vintage/trikots" className="font-medium underline">Trikots</Link></li>
                                 <li><Link href="/vintage/oberteile/shirts" className="font-medium underline">Shirts</Link></li>
-                                <li><Link href="/vintage/y2k" className="font-medium underline">Y2K</Link></li>
+                                <li><Link href="/ratgeber/y2k" className="font-medium underline">Y2K</Link></li>
                             </ul>
                         </div>
                     </div>

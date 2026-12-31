@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { supabasePublic } from '@/lib/supabase/public'
+import { getSupabaseAdminClientOrNull } from '@/lib/supabase/server'
 import { checkRedisRateLimit } from '@/lib/redis'
 
 /**
@@ -67,11 +68,13 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    if (!supabasePublic) {
+    // Service-role client: track_product_impression is not executable by anon.
+    const trackClient = getSupabaseAdminClientOrNull() ?? supabasePublic
+    if (!trackClient) {
       return NextResponse.json({ error: 'Database not available' }, { status: 503 })
     }
 
-    const { data: trackResult, error } = await supabasePublic.rpc('track_product_impression', {
+    const { data: trackResult, error } = await trackClient.rpc('track_product_impression', {
       p_product_id: productId,
       p_vendor_id: vendorId,
       p_session_hash: sessionHash || null,

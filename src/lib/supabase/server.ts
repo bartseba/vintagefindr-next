@@ -50,3 +50,17 @@ export function createSupabaseAdminClient() {
     { auth: { autoRefreshToken: false, persistSession: false } }
   )
 }
+
+let cachedAdminClient: ReturnType<typeof createSupabaseAdminClient> | null = null
+
+/**
+ * Cached service-role client, or null when SUPABASE_URL / SUPABASE_SECRET_KEYS
+ * are not configured. Used for RPCs that are no longer executable by the
+ * anon role (track_product_click, track_product_impression, insert_audit_log,
+ * get_audit_logs) — see supabase/sql/2026-12-31_security_definer_phase_b.sql.
+ */
+export function getSupabaseAdminClientOrNull() {
+  if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SECRET_KEYS) return null
+  cachedAdminClient ??= createSupabaseAdminClient()
+  return cachedAdminClient
+}

@@ -1,6 +1,6 @@
 import 'server-only'
 import { headers } from 'next/headers'
-import { supabasePublic } from '@/lib/supabase/public'
+import { getSupabaseAdminClientOrNull } from '@/lib/supabase/server'
 
 /**
  * Ported from app/lib/audit.server.ts. `getRequestMetadata` took a Remix
@@ -85,13 +85,15 @@ async function getRequestMetadata(): Promise<Record<string, unknown>> {
 }
 
 export async function logAudit(entry: AuditLogEntry): Promise<void> {
-  if (!supabasePublic) {
-    console.warn('Audit logging skipped: supabasePublic not configured')
+  // insert_audit_log / get_audit_logs are only executable by service_role.
+  const supabaseAdmin = getSupabaseAdminClientOrNull()
+  if (!supabaseAdmin) {
+    console.warn('Audit logging skipped: SUPABASE_SECRET_KEYS not configured')
     return
   }
 
   try {
-    const { error } = await supabasePublic.rpc('insert_audit_log', {
+    const { error } = await supabaseAdmin.rpc('insert_audit_log', {
       p_user_id: entry.userId,
       p_user_email: entry.userEmail,
       p_action_type: entry.actionType,
@@ -132,13 +134,14 @@ interface RawAuditLog {
 }
 
 export async function getAuditLogs(filters: AuditFilters = {}): Promise<AuditLog[]> {
-  if (!supabasePublic) {
-    console.warn('Cannot retrieve audit logs: supabasePublic not configured')
+  const supabaseAdmin = getSupabaseAdminClientOrNull()
+  if (!supabaseAdmin) {
+    console.warn('Cannot retrieve audit logs: SUPABASE_SECRET_KEYS not configured')
     return []
   }
 
   try {
-    const { data, error } = await supabasePublic.rpc('get_audit_logs', {
+    const { data, error } = await supabaseAdmin.rpc('get_audit_logs', {
       p_user_id: filters.userId || null,
       p_resource_type: filters.resourceType || null,
       p_resource_id: filters.resourceId || null,
