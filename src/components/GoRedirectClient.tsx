@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { useRouter } from 'next/navigation'
 import { Loader2, ExternalLink } from 'lucide-react'
 import { companyName } from '@/constant/routes'
 import { isAwinUrl } from '@/lib/awin'
@@ -35,7 +34,6 @@ function resolveRedirectUrl(targetUrl: string): string {
 }
 
 export function GoRedirectClient({ targetUrl, productTitle, vendorName }: GoRedirectClientProps) {
-  const router = useRouter()
   const isAwin = isAwinUrl(targetUrl)
   const [countdown, setCountdown] = useState(3)
   // Starts as targetUrl to match the server-rendered markup exactly, then
@@ -53,10 +51,15 @@ export function GoRedirectClient({ targetUrl, productTitle, vendorName }: GoRedi
       const timer = setTimeout(() => setCountdown(countdown - 1), 300)
       return () => clearTimeout(timer)
     } else {
-      window.open(redirectUrl, '_blank', 'noopener')
-      router.back()
+      // Same-tab redirect instead of window.open: a new tab opened from a
+      // timer (no fresh user click) is blocked by Safari/iOS/Firefox and on
+      // direct /go loads, so many users never reached the shop / Awin.
+      // replace() (not assign) drops /go/[id] from history, so the back
+      // button returns to the listing instead of re-triggering the redirect.
+      // Resolved here directly so the Awin consent flag is always applied.
+      window.location.replace(resolveRedirectUrl(targetUrl))
     }
-  }, [countdown, redirectUrl, router])
+  }, [countdown, targetUrl])
 
   return (
     <div className="max-w-md w-full bg-white rounded-2xl shadow-xl p-8 text-center">
@@ -98,7 +101,6 @@ export function GoRedirectClient({ targetUrl, productTitle, vendorName }: GoRedi
         <a
           href={redirectUrl}
           rel="nofollow sponsored noopener"
-          target="_blank"
           className="inline-block text-sm text-vintage-primary hover:text-vintage-secondary font-medium underline"
         >
           Direkt zum Shop

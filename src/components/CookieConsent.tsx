@@ -75,18 +75,23 @@ export function CookieConsent({ onConsentChange }: CookieConsentProps) {
       <div className="max-w-7xl mx-auto p-4 sm:p-6 overflow-y-auto">
         <div className="flex flex-col gap-4">
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">
+            <h3 className="text-lg font-semibold text-gray-900 mb-1">
               Datenschutz-Einstellungen
             </h3>
-            <p className="text-sm text-gray-600 mb-3">
-              Wir nutzen PostHog zur Analyse der Website-Nutzung (<strong>Ihre Einwilligung erforderlich</strong>).
-              Dabei werden <strong>keine Cookies</strong> gesetzt. Es werden pseudonymisierte Daten
-              (Seitenaufrufe, Klicks, Geräteinformationen) auf EU-Servern gespeichert.
+            <p className="text-sm font-medium text-gray-900 mb-3">
+              VintageFindr ist für Sie kostenlos. Mit Ihrer Einwilligung helfen Sie uns, das so zu halten.
             </p>
             <p className="text-sm text-gray-600 mb-3">
-              Bei mit „Anzeige" gekennzeichneten Produkten kann unser Partnernetzwerk Awin beim Klick
-              ein Tracking-Cookie setzen, um Käufe unserer Provision zuzuordnen (<strong>Ihre Einwilligung erforderlich</strong>).
-              Ohne Einwilligung werden Sie weiterhin zum Händler weitergeleitet, nur ohne dass Awin dabei ein Cookie setzt.
+              Ein Teil von VintageFindr finanziert sich über Partnerlinks: Bei Produkten mit dem Hinweis
+              „Anzeige" erhalten wir eine kleine Provision, wenn Sie beim Händler bestellen.{" "}
+              <strong>Für Sie ändert sich am Preis nichts.</strong> Damit die Bestellung uns zugeordnet
+              werden kann, setzt unser Partnernetzwerk Awin beim Klick ein Cookie. Dafür brauchen wir Ihre
+              Einwilligung. Ohne Einwilligung gelangen Sie genauso zum Händler, nur ohne Awin-Cookie.
+            </p>
+            <p className="text-sm text-gray-600 mb-3">
+              Mit PostHog sehen wir, welche Seiten und Funktionen genutzt werden, um VintageFindr zu
+              verbessern (<strong>Einwilligung erforderlich</strong>). Dabei werden <strong>keine Cookies</strong> gesetzt.
+              Pseudonymisierte Daten (Seitenaufrufe, Klicks, Geräteinformationen) werden auf EU-Servern gespeichert.
             </p>
             <p className="text-sm text-gray-600 mb-3">
               Weitere Informationen finden Sie in unserer{" "}
@@ -180,7 +185,7 @@ export function CookieConsent({ onConsentChange }: CookieConsentProps) {
                 </div>
                 <ul className="list-disc list-inside space-y-1 text-gray-600">
                   <li>Anbieter: Awin AG, Otto-Ostrowski-Straße 1A, 10249 Berlin</li>
-                  <li>Zweck: Zuordnung eines Klicks auf ein "Anzeige"-Produkt zu einem späteren Kauf, zur Berechnung unserer Provision</li>
+                  <li>Zweck: Zuordnung eines Klicks auf ein „Anzeige"-Produkt zu einer späteren Bestellung beim Händler, damit wir eine Provision erhalten. Der Preis für Sie bleibt gleich.</li>
                   <li>Verarbeitete Daten: IP-Adresse, Browser-/Geräteinformationen, Referrer, Zeitpunkt des Klicks, Affiliate-/Klickkennung</li>
                   <li>Speicherort/Cookie-Domain: awin1.com</li>
                   <li>Rechtsgrundlage: Art. 6 Abs. 1 lit. a DSGVO i.V.m. § 25 TDDDG (Einwilligung erforderlich)</li>
