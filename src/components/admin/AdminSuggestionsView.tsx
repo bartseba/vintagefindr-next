@@ -1,11 +1,11 @@
 'use client'
 
-import { useTransition } from 'react'
+import { useState, useTransition } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { Check, X, ArrowLeft, AlertCircle } from 'lucide-react'
+import { Check, X, ArrowLeft, AlertCircle, Pencil } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
-import { reviewSuggestion } from '@/app/admin/suggestions/actions'
+import { reviewSuggestion, correctBrandSuggestion } from '@/app/admin/suggestions/actions'
 
 export interface SuggestionItem {
   id: string
@@ -22,6 +22,7 @@ interface AdminSuggestionsViewProps {
   sizeSuggestions: SuggestionItem[]
   currentStatus: string
   counts: { pending: number; approved: number; rejected: number }
+  brandOptions: string[]
 }
 
 const statusLabels: Record<string, string> = {
@@ -36,6 +37,22 @@ const statusLabelsLower: Record<string, string> = {
   rejected: 'abgelehnt',
 }
 
+/** Letters and digits only, lowercase, accents stripped: "Stüssy" → "stussy", "Levi's" → "levis". */
+const normalizeBrand = (value: string) =>
+  value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '')
+
+/** Closest existing brand for the preselection: exact normalized match, else prefix/contains match. */
+const guessBrand = (suggested: string, options: string[]) => {
+  const n = normalizeBrand(suggested)
+  if (!n) return ''
+  return (
+    options.find((o) => normalizeBrand(o) === n) ??
+    options.find((o) => normalizeBrand(o).startsWith(n) || n.startsWith(normalizeBrand(o))) ??
+    options.find((o) => normalizeBrand(o).includes(n)) ??
+    ''
+  )
+}
+
 const formatDateTime = (value: string) =>
   `${new Date(value).toLocaleDateString('de-DE', { day: '2-digit', month: 'short', year: 'numeric' })}, ${new Date(value).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}`
 
@@ -45,15 +62,30 @@ export function AdminSuggestionsView({
   sizeSuggestions,
   currentStatus,
   counts,
+  brandOptions,
 }: AdminSuggestionsViewProps) {
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
+  const [correcting, setCorrecting] = useState<{ id: string; brand: string } | null>(null)
+  const [actionError, setActionError] = useState<string | null>(null)
 
   const totalCurrent = brandSuggestions.length + categorySuggestions.length + sizeSuggestions.length
 
   const handleReview = (suggestionId: string, type: 'brand' | 'category' | 'size', decision: 'approve' | 'reject') => {
     startTransition(async () => {
-      await reviewSuggestion(suggestionId, type, decision)
+      const result = await reviewSuggestion(suggestionId, type, decision)
+      setActionError(result.error ?? null)
+      router.refresh()
+    })
+  }
+
+  const handleCorrect = () => {
+    if (!correcting?.brand) return
+    const { id, brand } = correcting
+    startTransition(async () => {
+      const result = await correctBrandSuggestion(id, brand)
+      setActionError(result.error ?? null)
+      if (!result.error) setCorrecting(null)
       router.refresh()
     })
   }
@@ -135,9 +167,64 @@ export function AdminSuggestionsView({
                         <X size={16} className="mr-1" />
                         Ablehnen
                       </Button>
+                      {type === 'brand' && (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          disabled={isPending}
+                          onClick={() =>
+                            setCorrecting(
+                              correcting?.id === suggestion.id
+                                ? null
+                                : { id: suggestion.id, brand: guessBrand(suggestion.label, brandOptions) }
+                            )
+                          }
+                          className="border-vintage-primary/30 text-vintage-primary hover:bg-vintage-lightBlue"
+                        >
+                          <Pencil size={16} className="mr-1" />
+                          Korrigieren
+                        </Button>
+                      )}
                     </div>
                   )}
                 </div>
+                {isRowPending && type === 'brand' && correcting?.id === suggestion.id && (
+                  <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg bg-vintage-lightBlue px-3 py-2">
+                    <label htmlFor={`correct-${suggestion.id}`} className="text-sm text-vintage-darkGray">
+                      „{suggestion.label}“ zuordnen zu:
+                    </label>
+                    <select
+                      id={`correct-${suggestion.id}`}
+                      value={correcting.brand}
+                      onChange={(e) => setCorrecting({ id: suggestion.id, brand: e.target.value })}
+                      className="rounded-md border border-gray-200 bg-white px-2 py-1 text-sm text-vintage-darkGray focus:border-vintage-primary/50 focus:outline-none focus:ring-4 focus:ring-vintage-primary/10"
+                    >
+                      <option value="">Marke wählen …</option>
+                      {brandOptions.map((name) => (
+                        <option key={name} value={name}>{name}</option>
+                      ))}
+                    </select>
+                    <Button
+                      type="button"
+                      size="sm"
+                      disabled={isPending || !correcting.brand}
+                      onClick={handleCorrect}
+                      className="bg-vintage-primary text-white hover:bg-vintage-hover"
+                    >
+                      Übernehmen
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={isPending}
+                      onClick={() => setCorrecting(null)}
+                    >
+                      Abbrechen
+                    </Button>
+                  </div>
+                )}
               </div>
             )
           })}
@@ -173,6 +260,17 @@ export function AdminSuggestionsView({
       </header>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <p className="mb-6 text-sm text-vintage-darkGray/70 bg-vintage-lightBlue border border-gray-200 rounded-lg px-4 py-3">
+          Freigeben aktiviert die betroffenen Produkte, sobald keine weiteren Vorschläge offen sind.
+          Die Marke bzw. Größe bitte zusätzlich in Directus anlegen (<code>brand_list</code> bzw. <code>Size</code>),
+          sonst entsteht beim nächsten Import derselbe Vorschlag erneut.
+          „Korrigieren“ ordnet die Produkte einer bereits vorhandenen Marke zu (z. B. „Levis“ → „Levi&apos;s“).
+        </p>
+        {actionError && (
+          <p className="mb-6 text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-4 py-3">
+            Fehler: {actionError}
+          </p>
+        )}
         <div className="mb-6 bg-white rounded-lg shadow-sm border border-gray-200 p-1 inline-flex">
           <Link
             href="/admin/suggestions?status=pending"

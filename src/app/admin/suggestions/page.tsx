@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { AdminSuggestionsView, type SuggestionItem } from '@/components/admin/AdminSuggestionsView'
+import { getAllBrands } from '@/lib/directus'
 
 interface RawSuggestionRow {
   id: string
@@ -69,7 +70,7 @@ export default async function AdminSuggestionsPage({
     rejected: (rejectedCounts[0].count || 0) + (rejectedCounts[1].count || 0) + (rejectedCounts[2].count || 0),
   }
 
-  const [brandSuggestions, categorySuggestions, sizeSuggestions] = await Promise.all([
+  const [brandSuggestions, categorySuggestions, sizeSuggestions, brandList] = await Promise.all([
     supabase
       .from('brand_suggestions')
       .select(`*, vendors (store_name, email)`)
@@ -85,6 +86,7 @@ export default async function AdminSuggestionsPage({
       .select(`*, vendors (store_name, email)`)
       .eq('status', status)
       .order('created_at', { ascending: false }),
+    getAllBrands(),
   ])
 
   const mapRows = (rows: RawSuggestionRow[] | null, labelField: 'brand_name' | 'category_name' | 'size_value'): SuggestionItem[] =>
@@ -103,6 +105,7 @@ export default async function AdminSuggestionsPage({
       categorySuggestions={mapRows(categorySuggestions.data as RawSuggestionRow[] | null, 'category_name')}
       sizeSuggestions={mapRows(sizeSuggestions.data as RawSuggestionRow[] | null, 'size_value')}
       currentStatus={status}
+      brandOptions={brandList.map((b) => b.Name).filter((n) => n !== 'Andere')}
       counts={counts}
     />
   )

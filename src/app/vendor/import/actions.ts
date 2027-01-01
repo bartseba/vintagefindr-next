@@ -407,6 +407,7 @@ export async function importCSV(_prevState: ImportActionState, formData: FormDat
           size: finalSize,
           gender: mappedRow.gender || detectGenderFromTitle(mappedRow.title || '') || null,
           is_active: publishImmediately && !hasErrors && !hasPendingSuggestions,
+          has_pending_suggestions: hasPendingSuggestions,
           deleted: false,
           suggested_brand_id: suggestedBrandId,
           suggested_category_id: suggestedCategoryId,
