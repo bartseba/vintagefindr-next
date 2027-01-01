@@ -5,7 +5,7 @@ import { cache } from 'react'
 
 import {
   getAllBrandHrefs, getBrandCategoryPage, getGuidesBySlugs, getPublishedGuideSlugs, getBrands, getCategoryPage, getSidebarNavigationItems,
-  getNavigationItemByHref, getHubContentPageById, getPopularBrands, type CategoryPage,
+  getNavigationItemByHref, getHubContentPageById, getPopularBrands, getCategoryFilterConfig, type CategoryPage,
 } from '@/lib/directus'
 import { sanitizeHTML } from '@/lib/sanitize'
 import { guidesForShopPage } from '@/lib/shopPageGuides'
@@ -17,7 +17,7 @@ import SeoFooter from '@/components/SeoFooter'
 import { FaqBlockSection } from '@/components/FaqBlockSection'
 import { CategorySearch } from '@/components/algolia/CategorySearch'
 import { buildBreadcrumb, breadcrumbListJsonLd } from '@/lib/breadcrumb'
-import { buildCategoryFilter } from '@/lib/algolia/filterConfig'
+import { resolveListingFilter, categoryHrefOf } from '@/lib/algolia/filterConfig'
 import { brandFilterString, combineFilters } from '@/lib/algolia/brandFacet'
 import { trySearchProducts } from '@/lib/algolia/search'
 
@@ -28,7 +28,7 @@ export const dynamic = 'force-dynamic'
  * and the page body (ItemList JSON-LD) — React `cache` dedupes it. `null`
  * means Algolia failed, not "no products".
  */
-const getListedProducts = cache((productFilter: string) => trySearchProducts(productFilter, 20))
+const getListedProducts = cache((productFilter: string, query?: string) => trySearchProducts(productFilter, 20, 'products', query))
 
 interface PageProps {
   params: Promise<{ slug: string[] }>
@@ -74,7 +74,16 @@ async function loadPageData(slug: string[]) {
   if (!categoryPage) return null
 
   const brandHrefs = await getAllBrandHrefs()
-  const categoryFilter = buildCategoryFilter(slug, brandHrefs)
+  /**
+   * Filter config from Directus (`category_pages.filter_*`): the page's own
+   * for category pages, the matching category page's for brand × category
+   * pages (`/vintage/nike/hosen/jeans` uses `/vintage/hosen/jeans`).
+   */
+  const categoryHref = categoryHrefOf(slug, brandHrefs)
+  const filterConfig = categoryPage.listingFilter !== undefined
+    ? categoryPage.listingFilter
+    : categoryHref && categoryHref !== `/${fullPath}` ? await getCategoryFilterConfig(categoryHref) : null
+  const { filter: categoryFilter, query: fixedQuery } = resolveListingFilter(slug, brandHrefs, filterConfig)
   /**
    * What the page actually lists: category AND brand. Server-side checks
    * (noindex for empty pages, JSON-LD ItemList) must use this, not the bare
@@ -83,7 +92,7 @@ async function loadPageData(slug: string[]) {
    */
   const productFilter = combineFilters(categoryFilter, brandFilterString(categoryPage.brandFacetValues ?? []))
 
-  return { type: 'category_page' as const, categoryPage, fullPath, categoryFilter, productFilter }
+  return { type: 'category_page' as const, categoryPage, fullPath, categoryFilter, productFilter, fixedQuery }
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -112,7 +121,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     }
   }
 
-  const { categoryPage, productFilter } = data
+  const { categoryPage, productFilter, fixedQuery } = data
   const canonical = toAbsoluteCanonical(siteUrl, categoryPage.canonical_url, pathname)
 
   /**
@@ -126,7 +135,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
    * only a successful search with zero hits counts as empty, otherwise a
    * rate limit or outage would flip full listings to noindex.
    */
-  const listed = productFilter ? await getListedProducts(productFilter) : null
+  const listed = productFilter ? await getListedProducts(productFilter, fixedQuery) : null
   const hasProducts = listed === null || listed.length > 0
 
   return {
@@ -162,7 +171,7 @@ export default async function VintageCategoryPage({ params }: PageProps) {
     )
   }
 
-  const { categoryPage, fullPath, categoryFilter, productFilter } = data
+  const { categoryPage, fullPath, categoryFilter, productFilter, fixedQuery } = data
   const sidebarItems = await getSidebarNavigationItems()
   const popularBrands = await getPopularBrands()
   const defaultSortIndex = fullPath.includes('neuester-drop') ? 'products_new' : undefined
@@ -177,7 +186,7 @@ export default async function VintageCategoryPage({ params }: PageProps) {
    * shopping-engine pattern), not `/go/[productId]` — that's our own
    * tracking interstitial, noindex'd, and not a stable per-product target.
    */
-  const listedProducts = (productFilter ? await getListedProducts(productFilter) : null) ?? []
+  const listedProducts = (productFilter ? await getListedProducts(productFilter, fixedQuery) : null) ?? []
   const itemListJsonLd = listedProducts.length > 0 ? {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
@@ -224,6 +233,7 @@ export default async function VintageCategoryPage({ params }: PageProps) {
               breadcrumb={breadcrumb}
               popularBrands={popularBrands}
               categoryFilter={categoryFilter}
+              fixedQuery={fixedQuery}
               brandFacetValues={categoryPage.brandFacetValues}
               showCategoryFilter={showCategoryFilter}
             />

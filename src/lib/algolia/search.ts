@@ -69,7 +69,7 @@ export async function searchProducts(filters: string, hitsPerPage = 12, indexNam
  * apart from "couldn't check" — e.g. the category page's noindex decision,
  * which must not flip a full listing to noindex because of an API error.
  */
-export async function trySearchProducts(filters: string, hitsPerPage = 12, indexName = 'products'): Promise<ProductHit[] | null> {
+export async function trySearchProducts(filters: string, hitsPerPage = 12, indexName = 'products', query?: string): Promise<ProductHit[] | null> {
   const client = getSearchClient()
   if (!client) return null
   try {
@@ -77,6 +77,7 @@ export async function trySearchProducts(filters: string, hitsPerPage = 12, index
       requests: [
         {
           indexName,
+          query: query || undefined,
           filters: filters || undefined,
           hitsPerPage,
         },
@@ -142,19 +143,27 @@ export async function searchProductCount(filters: string): Promise<number> {
 }
 
 /**
- * Hit counts for many filter expressions in as few requests as possible
- * (multi-query, `hitsPerPage: 0`). Same order as `filters`; `null` for every
+ * Hit counts for many filter/query pairs in as few requests as possible
+ * (multi-query, `hitsPerPage: 0`). Same order as `searches`; `null` for every
  * entry of a chunk whose request failed, so callers can fail open.
  */
-export async function searchProductCounts(filters: string[], chunkSize = 50): Promise<Array<number | null>> {
+export async function searchProductCounts(
+  searches: Array<{ filter?: string; query?: string }>,
+  chunkSize = 50
+): Promise<Array<number | null>> {
   const client = getSearchClient()
-  if (!client) return filters.map(() => null)
+  if (!client) return searches.map(() => null)
   const counts: Array<number | null> = []
-  for (let start = 0; start < filters.length; start += chunkSize) {
-    const chunk = filters.slice(start, start + chunkSize)
+  for (let start = 0; start < searches.length; start += chunkSize) {
+    const chunk = searches.slice(start, start + chunkSize)
     try {
       const { results } = await client.searchForHits<ProductHit>({
-        requests: chunk.map((filter) => ({ indexName: 'products', filters: filter, hitsPerPage: 0 })),
+        requests: chunk.map(({ filter, query }) => ({
+          indexName: 'products',
+          query: query || undefined,
+          filters: filter || undefined,
+          hitsPerPage: 0,
+        })),
       })
       counts.push(...chunk.map((_, i) => results[i]?.nbHits ?? null))
     } catch (error) {

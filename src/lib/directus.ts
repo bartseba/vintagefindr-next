@@ -6,6 +6,7 @@ import { capitalizeFirstLetter } from '@/helper'
 import { applyBrandPageOverride, BRAND_PAGE_OVERRIDE_FIELDS, type BrandPageOverride } from '@/lib/brandPageOverride'
 import { replaceBrandInText, replaceBrandInUrl, type BrandPlaceholder } from '@/lib/brandPlaceholder'
 import { brandFacetValues } from '@/lib/algolia/brandFacet'
+import type { ListingFilterConfig } from '@/lib/algolia/filterConfig'
 
 const directusUrl = process.env.DIRECTUS_URL || ''
 
@@ -473,6 +474,8 @@ export interface CategoryPage {
    * and `category_pages` both have a `faq_block` field); `getBrands` (the
    * `brands` collection) doesn't and never sets this. */
   faqBlock?: FaqBlockData | null
+  /** `category_pages.filter_*` (see `resolveListingFilter`); only set by `getCategoryPage`. */
+  listingFilter?: ListingFilterConfig | null
 }
 
 interface RawBrandOrCategoryPage {
@@ -489,6 +492,36 @@ interface RawBrandOrCategoryPage {
   /** `brands` collection only. */
   slug?: string
   brand?: string
+  /** `category_pages` only. */
+  filter_categories?: string[] | null
+  filter_brands?: string[] | null
+  filter_query?: string | null
+}
+
+function toListingFilterConfig(raw: { filter_categories?: string[] | null; filter_brands?: string[] | null; filter_query?: string | null }): ListingFilterConfig {
+  return { categories: raw.filter_categories ?? null, brands: raw.filter_brands ?? null, query: raw.filter_query ?? null }
+}
+
+/**
+ * Filter config of the `category_pages` entry behind a nav href — for brand ×
+ * category pages, which render a `brand_pages` template but list what the
+ * matching category page is configured to show. `null` when there's none.
+ */
+export async function getCategoryFilterConfig(href: string): Promise<ListingFilterConfig | null> {
+  if (!directusUrl) return null
+  try {
+    const response = await getDirectusClient().request<Array<{ filter_categories?: string[] | null; filter_brands?: string[] | null; filter_query?: string | null }>>(
+      readItems('category_pages', {
+        filter: { nav_item: { href: { _eq: href } } } as unknown as Record<string, unknown>,
+        fields: ['filter_categories', 'filter_brands', 'filter_query'],
+        limit: 1,
+      })
+    )
+    return response[0] ? toListingFilterConfig(response[0]) : null
+  } catch (error) {
+    console.error('Failed to fetch category filter config:', error)
+    return null
+  }
 }
 
 /**
@@ -679,6 +712,7 @@ export async function getCategoryPage(path: string): Promise<CategoryPage | null
     if (!data) return null
     return {
       ...data,
+      listingFilter: toListingFilterConfig(data),
       faqBlock: data.faq_block ? {
         id: data.faq_block.id,
         Headline: data.faq_block.Headline,
@@ -2065,11 +2099,12 @@ export async function getSitemapVintageUrls(): Promise<string[]> {
 export async function getSitemapVintageEntries(): Promise<{
   navItems: Array<{ href: string; isContentPage: boolean }>
   brands: Array<{ href: string | null; slug: string; name: string | null }>
+  categoryFilters: Map<string, ListingFilterConfig>
 } | null> {
   if (!directusUrl) return null
   const client = getDirectusClient()
   try {
-    const [navItems, brands] = await Promise.all([
+    const [navItems, brands, categoryPages] = await Promise.all([
       client.request<Array<{ href: string | null; pageType: string | null; ContentPage: { id: number } | null }>>(
         readItems('navigations_items', {
           filter: { href: { _nnull: true } } as unknown as Record<string, unknown>,
@@ -2080,7 +2115,17 @@ export async function getSitemapVintageEntries(): Promise<{
       client.request<Array<{ href: string | null; slug: string | null; brand: string | null }>>(
         readItems('brands', { fields: ['href', 'slug', 'brand'], limit: -1 })
       ),
+      client.request<Array<{ nav_item: { href: string | null } | null; filter_categories?: string[] | null; filter_brands?: string[] | null; filter_query?: string | null }>>(
+        readItems('category_pages', {
+          fields: ['filter_categories', 'filter_brands', 'filter_query', { nav_item: ['href'] }] as unknown as string[],
+          limit: -1,
+        })
+      ),
     ])
+    const categoryFilters = new Map<string, ListingFilterConfig>()
+    categoryPages.forEach((page) => {
+      if (page.nav_item?.href) categoryFilters.set(page.nav_item.href, toListingFilterConfig(page))
+    })
     return {
       navItems: navItems
         .filter((item): item is typeof item & { href: string } => !!item.href)
@@ -2088,6 +2133,7 @@ export async function getSitemapVintageEntries(): Promise<{
       brands: brands
         .filter((brand): brand is typeof brand & { slug: string } => !!brand.slug)
         .map((brand) => ({ href: brand.href, slug: brand.slug.toLowerCase(), name: brand.brand?.trim() || null })),
+      categoryFilters,
     }
   } catch (error) {
     console.error('Failed to fetch sitemap vintage entries:', error)

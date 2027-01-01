@@ -1,4 +1,4 @@
-import { brandFacetFilter } from './brandFacet'
+import { brandFacetFilter, brandFilterString, combineFilters } from './brandFacet'
 
 /**
  * `brandValues` (from `brandFacetValues`) wins over the raw `brand` slug: the
@@ -45,11 +45,73 @@ export const LEAF_CATEGORY_GROUPS: Record<string, string[]> = {
   'outerwear': ['jacken', 'westen', 'trainingsjacken'],
 }
 
-export function buildCategoryFilter(slug: string[], brandHrefs: string[]): string | undefined {
+/** The slug's category segments: without "vintage", brand slugs and special slugs. */
+export function categorySegmentsOf(slug: string[], brandHrefs: string[]): string[] {
   const brandSet = new Set(brandHrefs.map((b) => b.toLowerCase()))
-  const categorySegments = slug.filter(
-    (s) => s !== 'vintage' && !brandSet.has(s) && !SPECIAL_SLUGS.has(s)
-  )
+  return slug.filter((s) => s !== 'vintage' && !brandSet.has(s) && !SPECIAL_SLUGS.has(s))
+}
+
+/**
+ * `/vintage/<category path>` of a page, without brand segments — the
+ * `category_pages` nav href whose filter config (`ListingFilterConfig`)
+ * applies, also for brand × category pages (`/vintage/nike/hosen/jeans` →
+ * `/vintage/hosen/jeans`). `undefined` when there are no category segments.
+ */
+export function categoryHrefOf(slug: string[], brandHrefs: string[]): string | undefined {
+  const segments = categorySegmentsOf(slug, brandHrefs)
+  return segments.length ? `/vintage/${segments.join('/')}` : undefined
+}
+
+/** Per-page filter overrides maintained in Directus (`category_pages.filter_*`). */
+export interface ListingFilterConfig {
+  categories?: string[] | null
+  brands?: string[] | null
+  query?: string | null
+}
+
+export interface ListingFilter {
+  /** Algolia `filters` string; `undefined` = no restriction. */
+  filter?: string
+  /** Fixed text query prepended to every search (see `withFixedQuery`). */
+  query?: string
+}
+
+/**
+ * Never matches any product: the category value can't exist in the index
+ * (contains a slash). Used for subpages nobody configured yet.
+ */
+const NO_MATCH_PREFIX = 'unconfigured:'
+
+const quote = (value: string) => `"${value.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`
+
+/**
+ * What a `/vintage/*` listing shows, in this order:
+ * 1. Directus config (`category_pages.filter_*`) if any field is set — exactly that.
+ * 2. Top-level category (one segment, e.g. `/vintage/jacken`) — from the slug.
+ * 3. Subpage without config (e.g. `/vintage/hosen/cord`) — nothing. The feed
+ *    has no data for most subtypes, and falling back to the parent category
+ *    made every subpage a duplicate of it. Zero hits then means noindex and
+ *    no sitemap entry until someone configures the page in Directus.
+ */
+export function resolveListingFilter(slug: string[], brandHrefs: string[], config?: ListingFilterConfig | null): ListingFilter {
+  const categories = (config?.categories ?? []).map((c) => c.trim()).filter(Boolean)
+  const brands = (config?.brands ?? []).map((b) => b.trim()).filter(Boolean)
+  const query = config?.query?.trim() || undefined
+
+  if (categories.length || brands.length || query) {
+    const categoryFilter = categories.length ? categories.map((c) => `category:${quote(c)}`).join(' OR ') : undefined
+    return { filter: combineFilters(categoryFilter, brandFilterString(brands)), query }
+  }
+
+  const segments = categorySegmentsOf(slug, brandHrefs)
+  if (segments.length > 1) {
+    return { filter: `category:${quote(NO_MATCH_PREFIX + segments.join('/'))}` }
+  }
+  return { filter: buildCategoryFilter(slug, brandHrefs) }
+}
+
+export function buildCategoryFilter(slug: string[], brandHrefs: string[]): string | undefined {
+  const categorySegments = categorySegmentsOf(slug, brandHrefs)
   if (categorySegments.length === 0) return undefined
 
   const lastSegment = categorySegments[categorySegments.length - 1]

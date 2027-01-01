@@ -7,7 +7,7 @@ import type { UiState } from "instantsearch.js";
 import { Configure, useClearRefinements, useCurrentRefinements, useSearchBox, useStats } from "react-instantsearch";
 import { InstantSearchNext } from "react-instantsearch-nextjs";
 import { ArrowRight, SlidersHorizontal, X } from "lucide-react";
-import { searchClient } from "@/lib/algolia/client";
+import { searchClient, withFixedQuery } from "@/lib/algolia/client";
 import { buildConfigure } from "@/lib/algolia/filterConfig";
 import { useTextStore } from "@/hooks/useTextStore";
 import Link from "next/link";
@@ -180,6 +180,9 @@ interface CategorySearchProps {
   breadcrumb?: BreadcrumbSegment[];
   popularBrands?: PopularBrand[];
   categoryFilter?: string;
+  /** Product-type term from Directus (`category_pages.filter_query`), put in
+   * front of every search (see `withFixedQuery`); invisible to the visitor. */
+  fixedQuery?: string;
   /** Algolia `brand` values for brand pages (see `brandFacetValues`); the
    * `brand` slug alone misses brands indexed under another name. */
   brandFacetValues?: string[];
@@ -200,9 +203,11 @@ export function CategorySearch({
   breadcrumb,
   popularBrands,
   categoryFilter,
+  fixedQuery,
   brandFacetValues,
   showCategoryFilter,
 }: CategorySearchProps) {
+  const pageSearchClient = React.useMemo(() => withFixedQuery(searchClient, fixedQuery), [fixedQuery]);
   const cfg = buildConfigure({ brand, brandValues: brandFacetValues });
   const [showFilters, setShowFilters] = useState(false);
   const searchQuery = useTextStore((state) => state.searchQuery);
@@ -233,7 +238,7 @@ export function CategorySearch({
 
   return (
     <InstantSearchNext
-      searchClient={searchClient}
+      searchClient={pageSearchClient}
       indexName="products"
       routing={{ stateMapping }}
       insights={true}

@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { siteUrl, routes, infoRoutes } from '@/constant/routes'
 import { getSitemapVintageUrls, getSitemapVintageEntries, getSitemapGuideUrls, getSitemapGuideCategoryUrls } from '@/lib/directus'
-import { buildCategoryFilter } from '@/lib/algolia/filterConfig'
+import { resolveListingFilter, categoryHrefOf } from '@/lib/algolia/filterConfig'
 import { brandFacetValues, brandFilterString, combineFilters } from '@/lib/algolia/brandFacet'
 import { searchProductCounts } from '@/lib/algolia/search'
 import { isClickCreditsEnabled } from '@/lib/clickCredits'
@@ -59,18 +59,22 @@ async function withoutEmptyVintageListings(urls: string[]): Promise<string[]> {
   const brandByHref = new Map(entries.brands.filter((brand) => brand.href).map((brand) => [brand.href as string, brand]))
   const brandSlugs = entries.brands.map((brand) => brand.slug)
 
-  const checks: Array<{ url: string; filter: string }> = []
+  const checks: Array<{ url: string; filter: string; query?: string }> = []
   for (const url of urls) {
     const slug = url.replace(/^\/vintage\/?/, '').split('/').filter(Boolean)
     if (!url.startsWith('/vintage/') || slug.length === 0 || contentPages.has(url)) continue
     // Brand root page (`brands.href`) or brand × category (`/vintage/<brand>/…`).
     const brand = brandByHref.get(url) ?? (slug.length >= 2 ? brandBySlug.get(slug[0].toLowerCase()) : undefined)
     const brandFilter = brand ? brandFilterString(brandFacetValues(brand.slug, brand.name)) : undefined
-    const filter = combineFilters(buildCategoryFilter(slug, brandSlugs), brandFilter)
-    if (filter) checks.push({ url, filter })
+    // Same Directus filter config the page itself uses (see `loadPageData`).
+    const categoryHref = categoryHrefOf(slug, brandSlugs)
+    const config = categoryHref ? entries.categoryFilters.get(categoryHref) ?? null : null
+    const listing = resolveListingFilter(slug, brandSlugs, config)
+    const filter = combineFilters(listing.filter, brandFilter)
+    if (filter) checks.push({ url, filter, query: listing.query })
   }
 
-  const counts = await searchProductCounts(checks.map((check) => check.filter))
+  const counts = await searchProductCounts(checks.map(({ filter, query }) => ({ filter, query })))
   const empty = new Set(checks.filter((_, i) => counts[i] === 0).map((check) => check.url))
   return urls.filter((url) => !empty.has(url))
 }
