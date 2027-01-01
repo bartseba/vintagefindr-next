@@ -32,6 +32,19 @@ export const SLUG_CATEGORY_MAP: Record<string, string[]> = {
   // 'hosen': ['hosen', 'shorts', 'jeans'],
 }
 
+/**
+ * Umbrella pages whose slug isn't an Algolia `category` value themselves —
+ * they group several indexed categories. Applied only when the slug is the
+ * page's own (last) segment: `/vintage/oberteile` lists all tops, while a
+ * subpage like `/vintage/oberteile/polos` keeps filtering on its specific
+ * category (segments are OR-ed, so expanding the parent there would list
+ * every top on the polo page).
+ */
+export const LEAF_CATEGORY_GROUPS: Record<string, string[]> = {
+  'oberteile': ['shirts', 'polos', 'hemden', 'hoodie', 'knitwear'],
+  'outerwear': ['jacken', 'westen', 'trainingsjacken'],
+}
+
 export function buildCategoryFilter(slug: string[], brandHrefs: string[]): string | undefined {
   const brandSet = new Set(brandHrefs.map((b) => b.toLowerCase()))
   const categorySegments = slug.filter(
@@ -39,8 +52,9 @@ export function buildCategoryFilter(slug: string[], brandHrefs: string[]): strin
   )
   if (categorySegments.length === 0) return undefined
 
+  const lastSegment = categorySegments[categorySegments.length - 1]
   const allCategories = categorySegments.flatMap(
-    (s) => SLUG_CATEGORY_MAP[s] ?? [s]
+    (s) => SLUG_CATEGORY_MAP[s] ?? (s === lastSegment ? LEAF_CATEGORY_GROUPS[s] : undefined) ?? [s]
   )
   return allCategories.map((c) => `category:"${c}"`).join(' OR ')
 }
