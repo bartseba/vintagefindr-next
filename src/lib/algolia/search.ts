@@ -12,7 +12,10 @@ let searchClient: ReturnType<typeof algoliasearch> | null = null
 
 function getSearchClient() {
   const appId = process.env.ALGOLIA_APP_ID || process.env.NEXT_PUBLIC_ALGOLIA_APP_ID
-  const apiKey = process.env.ALGOLIA_SEARCH_API_KEY || process.env.NEXT_PUBLIC_ALGOLIA_SEARCH_API_KEY
+  // Server-only key without a per-IP rate limit: every server-side call
+  // comes from the same host IP, so the public browser key (limited per IP)
+  // would be exhausted by regular traffic within the hour.
+  const apiKey = process.env.ALGOLIA_SEARCH_SERVER_API_KEY || process.env.ALGOLIA_SEARCH_API_KEY || process.env.NEXT_PUBLIC_ALGOLIA_SEARCH_API_KEY
   if (!appId || !apiKey) return null
   if (!searchClient) searchClient = algoliasearch(appId, apiKey)
   return searchClient
@@ -57,8 +60,18 @@ export interface ProductHit {
  * just to render a static list.
  */
 export async function searchProducts(filters: string, hitsPerPage = 12, indexName = 'products'): Promise<ProductHit[]> {
+  return (await trySearchProducts(filters, hitsPerPage, indexName)) ?? []
+}
+
+/**
+ * Like `searchProducts`, but returns `null` when Algolia fails (outage,
+ * rate limit, bad key) instead of `[]`, so callers can tell "no products"
+ * apart from "couldn't check" — e.g. the category page's noindex decision,
+ * which must not flip a full listing to noindex because of an API error.
+ */
+export async function trySearchProducts(filters: string, hitsPerPage = 12, indexName = 'products'): Promise<ProductHit[] | null> {
   const client = getSearchClient()
-  if (!client) return []
+  if (!client) return null
   try {
     const { results } = await client.searchForHits<ProductHit>({
       requests: [
@@ -72,7 +85,7 @@ export async function searchProducts(filters: string, hitsPerPage = 12, indexNam
     return results[0]?.hits ?? []
   } catch (error) {
     console.error('Algolia search failed:', error)
-    return []
+    return null
   }
 }
 
@@ -126,4 +139,28 @@ export async function searchProductCount(filters: string): Promise<number> {
     console.error('Algolia count failed:', error)
     return 0
   }
+}
+
+/**
+ * Hit counts for many filter expressions in as few requests as possible
+ * (multi-query, `hitsPerPage: 0`). Same order as `filters`; `null` for every
+ * entry of a chunk whose request failed, so callers can fail open.
+ */
+export async function searchProductCounts(filters: string[], chunkSize = 50): Promise<Array<number | null>> {
+  const client = getSearchClient()
+  if (!client) return filters.map(() => null)
+  const counts: Array<number | null> = []
+  for (let start = 0; start < filters.length; start += chunkSize) {
+    const chunk = filters.slice(start, start + chunkSize)
+    try {
+      const { results } = await client.searchForHits<ProductHit>({
+        requests: chunk.map((filter) => ({ indexName: 'products', filters: filter, hitsPerPage: 0 })),
+      })
+      counts.push(...chunk.map((_, i) => results[i]?.nbHits ?? null))
+    } catch (error) {
+      console.error('Algolia batch count failed:', error)
+      counts.push(...chunk.map(() => null))
+    }
+  }
+  return counts
 }

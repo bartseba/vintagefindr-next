@@ -1,6 +1,9 @@
 import type { MetadataRoute } from 'next'
 import { siteUrl, routes, infoRoutes } from '@/constant/routes'
-import { getSitemapVintageUrls, getSitemapGuideUrls, getSitemapGuideCategoryUrls } from '@/lib/directus'
+import { getSitemapVintageUrls, getSitemapVintageEntries, getSitemapGuideUrls, getSitemapGuideCategoryUrls } from '@/lib/directus'
+import { buildCategoryFilter } from '@/lib/algolia/filterConfig'
+import { brandFacetValues, brandFilterString, combineFilters } from '@/lib/algolia/brandFacet'
+import { searchProductCounts } from '@/lib/algolia/search'
 import { isClickCreditsEnabled } from '@/lib/clickCredits'
 import { isMergedGuidePath } from '@/lib/guideLinks'
 
@@ -25,12 +28,11 @@ export const dynamic = 'force-dynamic'
  * (redirect to `/?modal=login` when logged out) — not public content.
  */
 const staticInfoPaths = [
-  infoRoutes.impressum,
-  infoRoutes.datenschutz,
-  infoRoutes.agb,
-  infoRoutes.nutzungsbedingungen,
+  // Impressum, Datenschutz, AGB, Nutzungsbedingungen and /contact are
+  // deliberately noindex (see their pages' metadata), so they stay out of
+  // the sitemap — listing noindex URLs only produces "submitted but
+  // excluded" warnings in Search Console.
   infoRoutes.kontakt,
-  infoRoutes.contact,
   infoRoutes.hilfe,
   infoRoutes.partnerWerden,
   infoRoutes.uberUns,
@@ -39,6 +41,39 @@ const staticInfoPaths = [
   infoRoutes.jobs,
   infoRoutes.dsaMeldung,
 ]
+
+/**
+ * Drops `/vintage/*` URLs whose listing is empty — the same check the page
+ * itself uses for `noindex` (`/vintage/[...slug]/page.tsx`: category AND
+ * brand filter, zero hits → noindex), so the sitemap never lists a URL the
+ * page tells Google not to index. Content pages and URLs without a filter
+ * are always kept. Fails open: if Directus or Algolia can't be reached, a
+ * URL stays in rather than silently disappearing from the sitemap.
+ */
+async function withoutEmptyVintageListings(urls: string[]): Promise<string[]> {
+  const entries = await getSitemapVintageEntries()
+  if (!entries) return urls
+
+  const contentPages = new Set(entries.navItems.filter((item) => item.isContentPage).map((item) => item.href))
+  const brandBySlug = new Map(entries.brands.map((brand) => [brand.slug, brand]))
+  const brandByHref = new Map(entries.brands.filter((brand) => brand.href).map((brand) => [brand.href as string, brand]))
+  const brandSlugs = entries.brands.map((brand) => brand.slug)
+
+  const checks: Array<{ url: string; filter: string }> = []
+  for (const url of urls) {
+    const slug = url.replace(/^\/vintage\/?/, '').split('/').filter(Boolean)
+    if (!url.startsWith('/vintage/') || slug.length === 0 || contentPages.has(url)) continue
+    // Brand root page (`brands.href`) or brand × category (`/vintage/<brand>/…`).
+    const brand = brandByHref.get(url) ?? (slug.length >= 2 ? brandBySlug.get(slug[0].toLowerCase()) : undefined)
+    const brandFilter = brand ? brandFilterString(brandFacetValues(brand.slug, brand.name)) : undefined
+    const filter = combineFilters(buildCategoryFilter(slug, brandSlugs), brandFilter)
+    if (filter) checks.push({ url, filter })
+  }
+
+  const counts = await searchProductCounts(checks.map((check) => check.filter))
+  const empty = new Set(checks.filter((_, i) => counts[i] === 0).map((check) => check.url))
+  return urls.filter((url) => !empty.has(url))
+}
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // /preise redirects away while click credits are switched off.
@@ -70,7 +105,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const guideSlugs = new Set(guideUrls.map((url) => url.replace(/^\/ratgeber\//, '')))
   const ratgeberUrls = [...guideUrls, ...dedupedGuideCategoryUrls].filter((url) => !isMergedGuidePath(url, guideSlugs))
 
-  const allPaths = Array.from(new Set([...staticPaths, ...vintageUrls, ...ratgeberUrls]))
+  const indexableVintageUrls = await withoutEmptyVintageListings(vintageUrls)
+
+  const allPaths = Array.from(new Set([...staticPaths, ...indexableVintageUrls, ...ratgeberUrls]))
 
   return allPaths.map((path) => ({ url: `${siteUrl}${path}` }))
 }

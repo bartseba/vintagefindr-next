@@ -2056,6 +2056,45 @@ export async function getSitemapVintageUrls(): Promise<string[]> {
   return Array.from(urls)
 }
 
+/**
+ * Everything `sitemap.ts` needs to tell which `/vintage/*` URLs would render
+ * an empty (noindex) listing, in two requests instead of one page load per
+ * URL: nav items with their page type (content pages are always indexable)
+ * and brands with slug + display name (for the brand facet filter).
+ */
+export async function getSitemapVintageEntries(): Promise<{
+  navItems: Array<{ href: string; isContentPage: boolean }>
+  brands: Array<{ href: string | null; slug: string; name: string | null }>
+} | null> {
+  if (!directusUrl) return null
+  const client = getDirectusClient()
+  try {
+    const [navItems, brands] = await Promise.all([
+      client.request<Array<{ href: string | null; pageType: string | null; ContentPage: { id: number } | null }>>(
+        readItems('navigations_items', {
+          filter: { href: { _nnull: true } } as unknown as Record<string, unknown>,
+          fields: ['href', 'pageType', { ContentPage: ['id'] }] as unknown as string[],
+          limit: -1,
+        })
+      ),
+      client.request<Array<{ href: string | null; slug: string | null; brand: string | null }>>(
+        readItems('brands', { fields: ['href', 'slug', 'brand'], limit: -1 })
+      ),
+    ])
+    return {
+      navItems: navItems
+        .filter((item): item is typeof item & { href: string } => !!item.href)
+        .map((item) => ({ href: item.href, isContentPage: item.pageType === 'content_page' && !!item.ContentPage?.id })),
+      brands: brands
+        .filter((brand): brand is typeof brand & { slug: string } => !!brand.slug)
+        .map((brand) => ({ href: brand.href, slug: brand.slug.toLowerCase(), name: brand.brand?.trim() || null })),
+    }
+  } catch (error) {
+    console.error('Failed to fetch sitemap vintage entries:', error)
+    return null
+  }
+}
+
 /** Published guide URLs for `sitemap.ts` — `guide.slug` is always the
  * correct, directly-resolvable path (same value `getGuideBySlug`,
  * `RatgeberHeroSection`, `GuideCard`, and `canonicalUrl` already use). */

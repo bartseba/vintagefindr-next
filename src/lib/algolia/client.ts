@@ -19,7 +19,64 @@ import { liteClient as algoliasearch } from 'algoliasearch/lite'
  * the try/catch in every caller / InstantSearch's own error state)
  * instead of crashing module evaluation.
  */
-export const searchClient = algoliasearch(
-  process.env.NEXT_PUBLIC_ALGOLIA_APP_ID || 'missing-app-id',
-  process.env.NEXT_PUBLIC_ALGOLIA_SEARCH_API_KEY || 'missing-api-key'
-)
+const appId = process.env.NEXT_PUBLIC_ALGOLIA_APP_ID || 'missing-app-id'
+const publicKey = process.env.NEXT_PUBLIC_ALGOLIA_SEARCH_API_KEY || 'missing-api-key'
+
+const isServer = typeof window === 'undefined'
+
+/**
+ * During SSR every Algolia request comes from the same host IP, so the
+ * public key's per-IP rate limit (meant for browsers) is used up by regular
+ * traffic within the hour. The server render therefore uses the server-only
+ * `ALGOLIA_SEARCH_SERVER_API_KEY` (no per-IP limit). It is not `NEXT_PUBLIC_`,
+ * so it is read at runtime on the server and never inlined into the browser
+ * bundle; in the browser this branch falls back to the public key.
+ */
+const serverKey = isServer ? process.env.ALGOLIA_SEARCH_SERVER_API_KEY : undefined
+
+const baseClient = algoliasearch(appId, serverKey || publicKey)
+
+type SearchArgs = Parameters<typeof baseClient.search>
+type SearchResult = Awaited<ReturnType<typeof baseClient.search>>
+
+function emptyResults(requests: SearchArgs[0]): SearchResult {
+  const list = Array.isArray(requests) ? requests : (requests as { requests?: unknown[] })?.requests ?? []
+  return {
+    results: list.map((request) => {
+      const r = (request ?? {}) as { indexName?: string; query?: string; params?: { query?: string; hitsPerPage?: number }; hitsPerPage?: number }
+      return {
+        index: r.indexName ?? 'products',
+        hits: [],
+        nbHits: 0,
+        page: 0,
+        nbPages: 0,
+        hitsPerPage: r.params?.hitsPerPage ?? r.hitsPerPage ?? 20,
+        processingTimeMS: 0,
+        exhaustiveNbHits: true,
+        query: r.params?.query ?? r.query ?? '',
+        params: '',
+      }
+    }),
+  } as unknown as SearchResult
+}
+
+/**
+ * `InstantSearchNext` never finishes the server render when the SSR search
+ * request fails (rate limit, outage, bad key) — the page hangs until the
+ * proxy times out. On the server, a failed search therefore resolves to
+ * empty results: the page renders without products and the browser then
+ * retries the search itself. Browser behavior is unchanged.
+ */
+export const searchClient: typeof baseClient = isServer
+  ? {
+      ...baseClient,
+      search: (async (...args: SearchArgs) => {
+        try {
+          return await baseClient.search(...args)
+        } catch (error) {
+          console.error('Algolia SSR search failed, rendering empty results:', error)
+          return emptyResults(args[0])
+        }
+      }) as typeof baseClient.search,
+    }
+  : baseClient

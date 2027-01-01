@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { headers } from 'next/headers'
+import { cache } from 'react'
 
 import {
   getAllBrandHrefs, getBrandCategoryPage, getGuidesBySlugs, getPublishedGuideSlugs, getBrands, getCategoryPage, getSidebarNavigationItems,
@@ -18,9 +19,16 @@ import { CategorySearch } from '@/components/algolia/CategorySearch'
 import { buildBreadcrumb, breadcrumbListJsonLd } from '@/lib/breadcrumb'
 import { buildCategoryFilter } from '@/lib/algolia/filterConfig'
 import { brandFilterString, combineFilters } from '@/lib/algolia/brandFacet'
-import { searchProducts } from '@/lib/algolia/search'
+import { trySearchProducts } from '@/lib/algolia/search'
 
 export const dynamic = 'force-dynamic'
+
+/**
+ * One Algolia call per request for both `generateMetadata` (noindex check)
+ * and the page body (ItemList JSON-LD) — React `cache` dedupes it. `null`
+ * means Algolia failed, not "no products".
+ */
+const getListedProducts = cache((productFilter: string) => trySearchProducts(productFilter, 20))
 
 interface PageProps {
   params: Promise<{ slug: string[] }>
@@ -114,9 +122,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
    * crawled, only the empty listing itself is kept out of the index. Uses
    * the category AND brand filter, so an empty brand page doesn't count other
    * brands' products. Skips the check when there's neither (no way to tell
-   * emptiness then).
+   * emptiness then). An Algolia error (`null`) keeps the page indexable:
+   * only a successful search with zero hits counts as empty, otherwise a
+   * rate limit or outage would flip full listings to noindex.
    */
-  const hasProducts = productFilter ? (await searchProducts(productFilter, 1)).length > 0 : true
+  const listed = productFilter ? await getListedProducts(productFilter) : null
+  const hasProducts = listed === null || listed.length > 0
 
   return {
     title: categoryPage.seo_title,
@@ -166,7 +177,7 @@ export default async function VintageCategoryPage({ params }: PageProps) {
    * shopping-engine pattern), not `/go/[productId]` — that's our own
    * tracking interstitial, noindex'd, and not a stable per-product target.
    */
-  const listedProducts = productFilter ? await searchProducts(productFilter, 20) : []
+  const listedProducts = (productFilter ? await getListedProducts(productFilter) : null) ?? []
   const itemListJsonLd = listedProducts.length > 0 ? {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
