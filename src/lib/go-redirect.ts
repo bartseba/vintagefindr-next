@@ -19,7 +19,7 @@ interface RawProductRow {
   vendor_id: string
   is_active: boolean
   deleted: boolean
-  vendors: { store_name: string; is_active: boolean; deleted: boolean } | null
+  vendors: { store_name: string; is_active: boolean; deleted: boolean; status: string } | null
 }
 
 export interface GoRedirectData {
@@ -73,7 +73,7 @@ export async function getGoRedirectData(productId: string): Promise<GoRedirectDa
 
     const { data: product, error } = await supabasePublic
       .from('products')
-      .select('id, title, product_url, vendor_id, is_active, deleted, vendors!inner(store_name, is_active, deleted)')
+      .select('id, title, product_url, vendor_id, is_active, deleted, vendors!inner(store_name, is_active, deleted, status)')
       .eq('id', productId)
       .single<RawProductRow>()
 
@@ -81,7 +81,7 @@ export async function getGoRedirectData(productId: string): Promise<GoRedirectDa
       return null
     }
 
-    if (!product.is_active || product.deleted || !product.vendors?.is_active || product.vendors?.deleted) {
+    if (!product.is_active || product.deleted || !product.vendors?.is_active || product.vendors?.deleted || product.vendors?.status !== 'approved') {
       return null
     }
 
@@ -115,7 +115,7 @@ export async function getGoRedirectData(productId: string): Promise<GoRedirectDa
 
   const { data: product, error } = await supabasePublic
     .from('products')
-    .select('id, title, product_url, vendor_id, is_active, deleted, vendors!inner(store_name, is_active, deleted)')
+    .select('id, title, product_url, vendor_id, is_active, deleted, vendors!inner(store_name, is_active, deleted, status)')
     .eq('id', productId)
     .maybeSingle<RawProductRow>()
 
@@ -123,7 +123,7 @@ export async function getGoRedirectData(productId: string): Promise<GoRedirectDa
     return null
   }
 
-  if (!product.is_active || product.deleted || !product.vendors?.is_active || product.vendors?.deleted) {
+  if (!product.is_active || product.deleted || !product.vendors?.is_active || product.vendors?.deleted || product.vendors?.status !== 'approved') {
     return null
   }
 

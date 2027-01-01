@@ -76,8 +76,10 @@ export async function reviewSuggestion(
  * none of its other suggestions (brand/category/size) is still pending, and
  * only if the import didn't mark it as draft or erroneous. Deliberately not
  * filtered on `has_pending_suggestions`: the CSV import never used to set
- * that flag (only the `pending-suggestions` tag). Returns the number of
- * products activated.
+ * that flag (only the `pending-suggestions` tag). `is_active` only means
+ * "product is ready": public visibility additionally requires the vendor to
+ * be approved (RLS `is_product_publicly_visible` + `active_vendor_products`).
+ * Returns the number of products activated.
  */
 async function activateReadyProducts(
   supabase: SupabaseServerClient,
