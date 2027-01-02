@@ -115,3 +115,14 @@ Google holt die Änderungen vom 30. und 31.12. bei diesen Seiten beim nächsten 
 
 - In etwa einer Woche, um den 08.01.2027, den Status der 44 eingereichten URLs erneut prüfen.
 - Stehen Seiten nach 2–4 Wochen weiter auf „Gecrawlt – zurzeit nicht indexiert“, liegt es am Inhalt, nicht an der Technik. Dann den Text überarbeiten und erneut einreichen.
+
+## 404-Bericht „Nicht gefunden“ (Export vom 01.01.2027)
+
+- **Umfang:** 568 URLs, davon 433 verschiedene Pfade, zuletzt gecrawlt vor allem zwischen August und Oktober 2026.
+- **Herkunft:** alte Marken-Kategorie-Pfade aus der Zeit vor dem Umbau, etwa `/vintage/nike/fleece/sweatshirt` oder `/vintage/champion/pullover/hoodies`. Dazu kommen Varianten mit `www.`, `http://`, `?modal=login` und `?page=1`.
+- **Fix:**
+  - `src/lib/legacyRedirects.ts` leitet alte Pfade per 308 auf ihren Nachfolger um. Das greift nur, wenn die Seite sonst 404 wäre und das Ziel existiert.
+  - `/ratgeber/city-guide` und `/ratgeber/shopping/city-guide` leiten auf `/ratgeber/vintage-shops` um.
+  - 7 Footer-Vorlagen in Directus (`seo_brand_footer`) sind korrigiert.
+- **Lokal geprüft:** Alle 433 Pfade liefern entweder 308 auf ein Ziel mit 200 (424) oder direkt 200 (8).
+- **Nach dem Deploy:** Im 404-Bericht „Fehlerbehebung validieren“ starten.

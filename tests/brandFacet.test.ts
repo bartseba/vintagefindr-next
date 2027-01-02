@@ -42,6 +42,15 @@ describe('brand filters', () => {
     expect(combineFilters('category:"a" OR category:"b"', undefined)).toBe('category:"a" OR category:"b"');
     expect(combineFilters(undefined, '')).toBeUndefined();
   });
+
+  it('does not nest an already AND-combined part (Algolia rejects that)', () => {
+    const inner = combineFilters('category:"hosen" OR category:"jeans"', '(brand:"Carhartt" OR brand:"Dickies")');
+    expect(combineFilters(inner, '(brand:"adidas")')).toBe(
+      '(category:"hosen" OR category:"jeans") AND ((brand:"Carhartt" OR brand:"Dickies")) AND ((brand:"adidas"))'
+    );
+    // AND inside quotes or parentheses is not top level
+    expect(combineFilters('brand:"A AND B"', 'category:"x"')).toBe('(brand:"A AND B") AND (category:"x")');
+  });
 });
 
 describe('buildConfigure', () => {

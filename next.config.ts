@@ -9,6 +9,14 @@ const nextConfig: NextConfig = {
       bodySizeLimit: '10mb',
     },
   },
+  async redirects() {
+    // Old city-guide URLs still crawled by Google (GSC 404 report, Jan 2027);
+    // the city guides now live under /ratgeber/vintage-shops.
+    return [
+      { source: '/ratgeber/city-guide', destination: '/ratgeber/vintage-shops', permanent: true },
+      { source: '/ratgeber/shopping/city-guide', destination: '/ratgeber/vintage-shops', permanent: true },
+    ]
+  },
 };
 
 export default nextConfig;

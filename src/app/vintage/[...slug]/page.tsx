@@ -1,4 +1,4 @@
-import { notFound } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
 import type { Metadata } from 'next'
 import { headers } from 'next/headers'
 import { cache } from 'react'
@@ -20,6 +20,7 @@ import { buildBreadcrumb, breadcrumbListJsonLd } from '@/lib/breadcrumb'
 import { resolveListingFilter, categoryHrefOf } from '@/lib/algolia/filterConfig'
 import { brandFilterString, combineFilters } from '@/lib/algolia/brandFacet'
 import { trySearchProducts } from '@/lib/algolia/search'
+import { legacyVintagePath } from '@/lib/legacyRedirects'
 
 export const dynamic = 'force-dynamic'
 
@@ -57,6 +58,19 @@ async function resolveCategoryPage(fullPath: string): Promise<CategoryPage | nul
     categoryPage = await getCategoryPage(fullPath)
   }
   return categoryPage
+}
+
+/**
+ * Old pre-restructure path (e.g. `/vintage/nike/fleece/sweatshirt`) → 308 to
+ * its current successor, but only if that successor actually renders, so a
+ * redirect never lands on another 404. Called only once the path itself
+ * resolved to nothing. Query params (`?modal=login`, `?page=1`) are dropped.
+ */
+async function redirectLegacyPath(slug: string[]): Promise<void> {
+  const target = legacyVintagePath(slug)
+  if (!target) return
+  const targetSlug = target.replace(/^\/vintage\//, '').split('/')
+  if (await loadPageData(targetSlug)) permanentRedirect(target)
 }
 
 async function loadPageData(slug: string[]) {
@@ -101,6 +115,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const pathname = `/vintage/${slug.join('/')}`
 
   if (!data) {
+    await redirectLegacyPath(slug)
     return {
       title: `Kategorie nicht gefunden | ${companyName}`,
       description: 'Die angeforderte Kategorie wurde nicht gefunden.',
@@ -156,7 +171,10 @@ async function loadShopPageGuides(slug: string[]) {
 export default async function VintageCategoryPage({ params }: PageProps) {
   const { slug } = await params
   const [data, shopPageGuides] = await Promise.all([loadPageData(slug), loadShopPageGuides(slug)])
-  if (!data) notFound()
+  if (!data) {
+    await redirectLegacyPath(slug)
+    notFound()
+  }
 
   if (data.type === 'content_page') {
     const fullPath = `vintage/${slug.join('/')}`

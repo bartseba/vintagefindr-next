@@ -36,9 +36,30 @@ export function brandFilterString(values: readonly string[]): string | undefined
   return `(${values.map((value) => `brand:${quote(value)}`).join(' OR ')})`
 }
 
-/** AND-combines optional `filters` strings, wrapping each in parentheses. */
+/** True when `filter` has an `AND` outside any parentheses or quotes. */
+function hasTopLevelAnd(filter: string): boolean {
+  let depth = 0
+  let inQuotes = false
+  for (let i = 0; i < filter.length; i++) {
+    const char = filter[i]
+    if (char === '\\') { i++; continue }
+    if (char === '"') inQuotes = !inQuotes
+    else if (!inQuotes && char === '(') depth++
+    else if (!inQuotes && char === ')') depth--
+    else if (!inQuotes && depth === 0 && filter.startsWith(' AND ', i)) return true
+  }
+  return false
+}
+
+/**
+ * AND-combines optional `filters` strings, wrapping each in parentheses.
+ * A part that is itself already AND-combined stays unwrapped: Algolia only
+ * accepts `(X OR Y) AND Z`, so `((X) AND (Y)) AND (Z)` is rejected ("filter
+ * (X AND Y) OR Z is not allowed") — that broke brand × workwear pages, whose
+ * Directus config already combines categories AND workwear brands.
+ */
 export function combineFilters(...parts: Array<string | undefined>): string | undefined {
   const present = parts.filter((part): part is string => !!part?.trim())
   if (present.length <= 1) return present[0]
-  return present.map((part) => `(${part})`).join(' AND ')
+  return present.map((part) => (hasTopLevelAnd(part) ? part : `(${part})`)).join(' AND ')
 }
